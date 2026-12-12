@@ -82,10 +82,12 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px
 .tools button{border:1px solid transparent;background:var(--p2);border-radius:8px;padding:0 10px;min-height:36px;font-size:13.5px;font-weight:600}
 .tools button:hover{border-color:var(--line);background:var(--p3)}
 .tools button:disabled{opacity:.35;cursor:default}
+#modeG button[aria-pressed=true]{background:var(--red);color:#fff}
 </style>
 <div class="tools" id="tools">
   <div class="grp"><span>ویرایش</span><button data-op="cut" title="Ctrl+X">برش</button><button data-op="copy" title="Ctrl+C">کپی</button><button data-op="paste" title="Ctrl+V — در محل نشانگر">چسباندن</button><button data-op="del" title="Delete">حذف</button><button data-op="crop" title="فقط بخش انتخاب‌شده بماند">فقط انتخاب</button><button data-op="split" title="S — ترک را در نشانگر دو تکه کن">دو تکه کن</button></div>
   <div class="grp"><span>صدا</span><button data-op="fadein">فید ورود</button><button data-op="fadeout">فید خروج</button><button data-op="louder" title="+۳ دسی‌بل">بلندتر</button><button data-op="quieter" title="−۳ دسی‌بل">آرام‌تر</button><button data-op="norm" title="بلندترین نقطه را به حداکثر مجاز برسان">یکسان‌سازی</button><button data-op="silence">سکوت</button><button data-op="reverse">برعکس</button><button data-op="trim" title="سکوت ابتدا و انتهای ترک را ببُر">حذف سکوت دو سر</button></div>
+  <div class="grp" id="modeG"><span>ماوس</span><button data-mode="move" title="V — کلیپ‌ها رو بگیر و جابه‌جا کن">✋ جابه‌جایی</button><button data-mode="sel" title="V — روی موج بکش تا بخشی انتخاب بشه">⌶ انتخاب</button></div>
   <div class="grp"><span>ترک</span><button data-op="stems" title="آهنگ رو به درام، بیس، ووکال و سازها تقسیم می‌کنه">جداسازی آهنگ</button><button data-op="dup" title="Ctrl+D">تکثیر</button><button data-op="undo" title="Ctrl+Z">واگرد</button><button data-op="redo" title="Ctrl+Y">ازنو</button></div>
 </div>
 
@@ -439,7 +441,7 @@ const scr=$('#tl'),sp=$('#sp'),cv=$('#cv');let W=0,H=0,DPR=1;
 function layout(){
   const end=Math.max(projEnd()+10,scr.clientWidth/pps);
   sp.style.width=Math.ceil(end*pps)+'px';
-  H=RULER+Math.max(1,tracks.length)*ROW;sp.style.height=H+'px';
+  H=RULER+(tracks.length?tracks.length+1:1)*ROW;sp.style.height=H+'px';
   W=scr.clientWidth;DPR=devicePixelRatio||1;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
   draw();updTime();
 }
@@ -476,6 +478,11 @@ function draw(){
     g.restore();
     if(t.id===cur){g.strokeStyle=t.color;g.lineWidth=1.5;g.beginPath();g.roundRect(x0+.75,cy+.75,x1-x0-1.5,ch-1.5,7);g.stroke();}
   });
+  if(drag&&drag.k==='move'&&drag.moved&&drag.lane!==drag.i0){const L=drag.lane,y=RULER+L*ROW,x0=drag.tr.offset*pps-sl,w=dur(drag.tr)*pps,re=L>=tracks.length||drag.shift;
+    g.fillStyle=re?'rgba(76,201,240,.14)':'rgba(255,255,255,.12)';g.strokeStyle=re?'#4cc9f0':'#fff';g.lineWidth=2;g.setLineDash([7,5]);g.beginPath();g.roundRect(x0,y+5,w,ROW-10,7);g.fill();g.stroke();g.setLineDash([]);
+    const msg=re?(L>=tracks.length?'رها کن تا بره آخر لیست':'رها کن تا فقط ردیفش عوض بشه'):`رها کن تا به «${tracks[L].name}» اضافه بشه (Shift: فقط ردیف عوض بشه)`;
+    g.save();g.direction='rtl';g.textAlign='left';g.textBaseline='middle';g.font='700 13px Vazir, Tahoma, sans-serif';const tw=g.measureText(msg).width,tx=clamp(x0+12,8,Math.max(8,W-tw-28));
+    g.fillStyle='rgba(10,11,13,.85)';g.beginPath();g.roundRect(tx-8,y+ROW/2-15,tw+16,30,8);g.fill();g.fillStyle='#fff';g.fillText(msg,tx,y+ROW/2+1);g.restore();}
   if(gridOn&&bt*pps>=6){const sub=bt*pps>=40;for(let k=Math.floor(t0/bt);k*bt<=t1;k++){const x=Math.round(k*bt*pps-sl),bar=k%4===0;g.fillStyle=bar?'rgba(255,255,255,.16)':'rgba(255,255,255,.06)';g.fillRect(x,RULER,1,H-RULER);
     if(bar||sub){g.fillStyle=bar?'#ff9a9b':'#6b717b';g.fillRect(x,0,1,bar?9:5);if(bar){g.fillStyle='#ff9a9b';g.font='700 11px Vazir, Tahoma, sans-serif';g.fillText(fa(k/4+1),x+3,10);}}}}
   if(sel){const i=tracks.findIndex(t=>t.id===sel.id);if(i>=0){const y=RULER+i*ROW,x=sel.a*pps-sl,w=Math.max(1,(sel.b-sel.a)*pps);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x,y+1,w,ROW-2);g.fillStyle='#fff';g.fillRect(x,y+1,1,ROW-2);g.fillRect(x+w-1,y+1,1,ROW-2);}}
@@ -503,22 +510,33 @@ cv.addEventListener('pointerdown',e=>{
   if(h.y<RULER){drag={k:'seek'};seek(snapT(h.t));return;}
   const tr=tracks[h.i];if(!tr){sel=null;draw();return;}
   selectTrack(tr.id);
-  const st=onStrip(h);if(st){undoS.push(snap());drag={k:'move',tr,dx:h.t-tr.offset,moved:false};cv.style.cursor='grabbing';return;}
+  const inClip=h.t>=tr.offset&&h.t<=tr.offset+dur(tr),mv=(MODE==='move')!==e.altKey;
+  if(onStrip(h)||(inClip&&mv&&!e.shiftKey)){undoS.push(snap());drag={k:'move',tr,dx:h.t-tr.offset,moved:false,i0:h.i,lane:h.i,t0:h.t,y0:h.y,shift:false};cv.style.cursor='grabbing';return;}
+  if(mv&&!e.shiftKey){sel=null;drag={k:'seek'};seek(snapT(h.t));return;}
   if(e.shiftKey&&sel&&sel.id===tr.id){const a=Math.abs(h.t-sel.a)<Math.abs(h.t-sel.b)?sel.b:sel.a;drag={k:'sel',tr,a,x0:-999};setSel(tr,a,h.t);return;}
   drag={k:'sel',tr,a:h.t,x0:h.x};
 });
 cv.addEventListener('pointermove',e=>{
   const h=hit(e);
-  if(!drag){cv.style.cursor=h.y<RULER?'pointer':onStrip(h)?'grab':tracks[h.i]?'text':'default';return;}
+  if(!drag){const tr=tracks[h.i],inC=tr&&h.t>=tr.offset&&h.t<=tr.offset+dur(tr),mv=(MODE==='move')!==e.altKey;cv.style.cursor=h.y<RULER?'pointer':onStrip(h)||(inC&&mv)?'grab':tr?(mv?'default':'text'):'default';return;}
   if(drag.k==='seek')seek(snapT(h.t));
-  else if(drag.k==='move'){drag.tr.offset=Math.max(0,snapT(h.t-drag.dx));drag.moved=true;if(sel&&sel.id===drag.tr.id)sel=null;draw();}
+  else if(drag.k==='move'){if(!drag.moved&&Math.abs(h.t-drag.t0)*pps<3&&Math.abs(h.y-drag.y0)<6)return;
+    drag.tr.offset=Math.max(0,snapT(h.t-drag.dx));drag.moved=true;drag.shift=e.shiftKey;
+    drag.lane=h.y<RULER?drag.i0:clamp(Math.floor((h.y-RULER)/ROW),0,tracks.length);if(drag.lane===tracks.length&&drag.i0===tracks.length-1)drag.lane=drag.i0;if(sel&&sel.id===drag.tr.id)sel=null;draw();}
   else if(Math.abs(h.x-drag.x0)>3)setSel(drag.tr,snapT(drag.a),snapT(h.t));
 });
 function setSel(tr,a,b){const s=Math.max(Math.min(a,b),tr.offset),e=Math.min(Math.max(a,b),tr.offset+dur(tr));sel=e>s?{id:tr.id,a:s,b:e}:null;draw();updStatus();updTools();}
 cv.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;cv.style.cursor='';
   if(d.k==='sel'&&d.x0!==-999&&Math.abs(hit(e).x-d.x0)<=3){sel=null;seek(d.a);}
-  if(d.k==='move'){if(!d.moved)undoS.pop();else{redoS=[];layout();restart();updPrecise();}}
+  if(d.k==='move'){
+    if(!d.moved){undoS.pop();sel=null;seek(snapT(d.t0));}
+    else{redoS=[];const tr=d.tr,L=d.lane;
+      if(L!==d.i0){const i=tracks.indexOf(tr);
+        if(L>=tracks.length||e.shiftKey){tracks.splice(i,1);tracks.splice(Math.min(L,tracks.length),0,tr);toast('ردیف ترک عوض شد.');}
+        else mergeInto(tr,tracks[L]);
+        afterChange();}
+      else{layout();restart();updPrecise();}}}
   updStatus();updTools();
 });
 cv.addEventListener('dblclick',e=>{const h=hit(e),tr=tracks[h.i];if(tr&&h.y>RULER){setSel(tr,tr.offset,tr.offset+dur(tr));}});
@@ -594,7 +612,7 @@ function op(name){
   if(name==='stems')return stems(t,false);
   if(name==='paste')return paste();
   if(!t)return toast('اول یک ترک اضافه یا انتخاب کن.');
-  if(NEED_SEL.includes(name)&&!hasSel)return toast('اول با کشیدن ماوس روی موج صدا یک بخش رو انتخاب کن.');
+  if(NEED_SEL.includes(name)&&!hasSel)return toast(MODE==='move'?'اول بخشی رو انتخاب کن: حالت «⌶ انتخاب» رو بزن (یا Alt نگه دار) و روی موج صدا بکش.':'اول با کشیدن ماوس روی موج صدا یک بخش رو انتخاب کن.');
   const sr=t.buf.sampleRate,k=sr*t.fx.speed,L=t.buf.length;
   let [s,e]=hasSel?rng(t):[0,L];
   if(name==='copy'){clipB=sliceB(t.buf,s,e);return toast(`${fa((clipB.duration).toFixed(1))} ثانیه کپی شد.`);}
@@ -629,7 +647,7 @@ function updStatus(){
   if(!tracks.length){s.innerHTML='';return;}
   let h=`<span>ترک فعال: <b></b></span>`;
   if(sel)h+=`<span>انتخاب: <b>${fmt(sel.a,2)} تا ${fmt(sel.b,2)}</b> (${fa((sel.b-sel.a).toFixed(2))} ثانیه)</span>`;
-  else h+='<span>برای انتخاب، روی موج صدا بکش · کلیک = جابه‌جایی نشانگر · دابل‌کلیک = انتخاب کل ترک</span>';
+  else h+=MODE==='move'?'<span>کلیپ رو بگیر و بکش: چپ و راست = زمان، بالا و پایین = اضافه شدن به ترک دیگه · برای انتخاب بخش، Alt نگه دار یا حالت «انتخاب» رو بزن</span>':'<span>برای انتخاب، روی موج صدا بکش · کلیک = جابه‌جایی نشانگر · دابل‌کلیک = انتخاب کل ترک · برای جابه‌جایی، نوار رنگی بالای کلیپ رو بکش</span>';
   s.innerHTML=h;s.querySelector('b').textContent=t?t.name:'—';
 }
 
@@ -770,6 +788,7 @@ addEventListener('keydown',e=>{
   else if(k==='escape'){sel=null;draw();updStatus();updTools();}
   else if(e.altKey&&(k==='arrowleft'||k==='arrowright')){e.preventDefault();nudge((k==='arrowright'?1:-1)*(e.shiftKey?60/PJ.bpm:.01));}
   else if(c==='KeyG')$('#snapB').click();
+  else if(c==='KeyV')setMode(MODE==='move'?'sel':'move');
   else if(c==='KeyM')$('#metB').click();
   else if(c==='KeyI')openInst();
   else if(k==='arrowup'||k==='arrowdown'){const i=tracks.findIndex(t=>t.id===cur)+(k==='arrowup'?-1:1);if(tracks[i]){e.preventDefault();selectTrack(tracks[i].id);}}
@@ -960,6 +979,20 @@ function closeDrum(){pvStop(false);$('#drum').classList.add('hide');}
 $('#drumB').onclick=openDrum;$('#dX').onclick=closeDrum;
 $('#drum').addEventListener('click',e=>{if(e.target.id==='drum')closeDrum();});
 
+
+/* ================= mouse mode + merging ================= */
+let MODE='move';try{MODE=localStorage.getItem('mx-mode')||'move';}catch(e){}
+function setMode(m){MODE=m;try{localStorage.setItem('mx-mode',m);}catch(e){}$$('#modeG button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));updStatus();}
+$('#modeG').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
+function mergeInto(src,dst){
+  if(Math.abs(src.fx.speed-dst.fx.speed)>1e-6){toast('سرعت این دو ترک فرق داره، برای همین فقط ردیفش عوض شد. اول سرعتشون رو یکی کن.');const i=tracks.indexOf(src),j=tracks.indexOf(dst);tracks.splice(i,1);tracks.splice(j,0,src);return;}
+  const sr=dst.buf.sampleRate,k=sr*dst.fx.speed,start=Math.min(src.offset,dst.offset),end=Math.max(src.offset+dur(src),dst.offset+dur(dst)),ch=Math.max(src.buf.numberOfChannels,dst.buf.numberOfChannels),o=nb(ch,Math.ceil((end-start)*k)+1,sr);
+  const add=(b,at,gain)=>{const r=b.sampleRate/sr,o0=Math.round(at*k);for(let c=0;c<ch;c++){const s=b.getChannelData(Math.min(c,b.numberOfChannels-1)),d=o.getChannelData(c);const n=Math.min(d.length-o0,Math.floor(s.length/r));for(let i=0;i<n;i++)d[o0+i]+=s[r===1?i:Math.min(s.length-1,Math.round(i*r))]*gain;}};
+  add(dst.buf,dst.offset-start,1);add(src.buf,src.offset-start,dst.vol>0.001?src.vol/dst.vol:1);
+  let ov=src.offset<dst.offset+dur(dst)&&dst.offset<src.offset+dur(src);
+  dst.buf=o;dst.offset=start;tracks=tracks.filter(x=>x!==src);cur=dst.id;sel=null;
+  toast(`«${src.name}» به ترک «${dst.name}» اضافه شد${ov?' (جایی که روی هم افتادن، با هم میکس شدن)':''}. برای برگشت Ctrl+Z.`);
+}
 
 /* ================= project tempo, snap, metronome ================= */
 const PJ={bpm:90,snap:false,met:false};
@@ -1156,7 +1189,7 @@ function closeInst(){ipvStop(false);$('#inst').classList.add('hide');}
 $('#instB').onclick=$('#instB2').onclick=openInst;$('#iX').onclick=closeInst;
 $('#inst').addEventListener('click',e=>{if(e.target.id==='inst')closeInst();});
 $('#drumB2').onclick=()=>$('#drumB').click();
-renderHeads();renderInsp();updTools();layout();setBpm(PJ.bpm);
+renderHeads();renderInsp();updTools();layout();setBpm(PJ.bpm);setMode(MODE);
 window.__mixer={S,PJ,generate,renderInst:b=>renderInst(b),stems:()=>stems(curT(),false),detectBPM,D,loadPreset,renderDrums:b=>renderDrums(b),get tracks(){return tracks},get sel(){return sel},op,seek,setSel,get head(){return head}};
 }
 </script>
