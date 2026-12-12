@@ -39,6 +39,7 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px
   <button class="hb" id="recB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke-linecap="round"/></svg><span>ضبط</span></button>
   <button class="hb" id="demoB">نمونه‌ی آماده</button>
   <button class="hb" id="drumB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="4.5" height="4.5" rx="1"/><rect x="10" y="3" width="4.5" height="4.5" rx="1"/><rect x="17" y="3" width="4" height="4.5" rx="1"/><rect x="3" y="10" width="4.5" height="4.5" rx="1"/><rect x="10" y="10" width="4.5" height="4.5" rx="1"/><rect x="17" y="10" width="4" height="4.5" rx="1"/><path d="M4 19h16"/></svg>درام‌ساز</button>
+  <button class="hb" id="instB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v10M16 4v10M8 14v6M12 14v6M16 14v6"/></svg>سازها</button>
   <label class="hb" id="autoL" title="هر آهنگی که اضافه می‌کنی خودکار به درام، بیس، ووکال و سازها تقسیم میشه"><input type="checkbox" class="sw" id="autoSep"><span>جداسازی خودکار</span></label>
   <button class="hb acc" id="expB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>خروجی گرفتن</button>
 </header>
@@ -53,6 +54,10 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px
 .time{direction:ltr;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px;min-width:7.5em}
 .time small{font-size:14px;color:var(--mute);font-weight:500}
 #spec{height:44px;flex:1 1 180px;max-width:420px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.bpmw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.bpmw input{width:64px;min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-weight:700;font-size:15px;color:var(--ink)}
+.bpmw button{border:1px solid var(--line);background:var(--p2);border-radius:9px;min-height:36px;padding:0 10px;font-weight:600;font-size:13px}
+.bpmw button[aria-pressed=true]{border-color:var(--red);color:#fff;background:#3a1416}
 .zm{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .zm input{width:110px}
 .zm button{border:1px solid var(--line);background:var(--p2);border-radius:9px;min-width:36px;height:36px;font-weight:700}
@@ -66,6 +71,7 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px
   </div>
   <div class="time" id="time">۰۰:۰۰.۰ <small>/ ۰۰:۰۰.۰</small></div>
   <canvas id="spec"></canvas>
+  <div class="bpmw"><label for="bpm">BPM</label><input type="number" id="bpm" min="40" max="260" step="1" value="90" dir="ltr"><button id="tapB" title="چند بار با ریتم آهنگ بزن تا سرعت پیدا بشه">تپ</button><button id="snapB" aria-pressed="false" title="جابه‌جایی و انتخاب به ضرب‌ها می‌چسبه (G)">چسبیدن به ضرب</button><button id="metB" aria-pressed="false" title="مترونوم (M)">مترونوم</button></div>
   <div class="zm"><button id="zoB" title="کوچک‌نمایی (-)">−</button><input type="range" id="zoom" min="0" max="100" value="45" aria-label="بزرگ‌نمایی"><button id="ziB" title="بزرگ‌نمایی (+)">+</button><button id="fitB" title="نمایش کامل (0)" style="padding:0 10px;font-weight:600">کامل</button></div>
 </div>
 
@@ -88,8 +94,20 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px
 .area{position:relative;display:grid;grid-template-columns:230px minmax(0,1fr);border-bottom:1px solid var(--line);min-height:calc(100vh - 230px)}
 #heads{background:var(--p1);border-inline-end:1px solid var(--line);direction:rtl}
 .rh{border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;align-items:center;padding:0 12px}
-.th{height:112px;padding:8px 10px;border-bottom:1px solid var(--line);display:grid;gap:4px;align-content:start;border-inline-start:4px solid var(--c);cursor:default}
+.th{position:relative;height:112px;padding:8px 10px;border-bottom:1px solid var(--line);display:grid;gap:4px;align-content:start;border-inline-start:4px solid var(--c);cursor:default}
 .th.cur{background:var(--p2)}
+.mt{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:#22262c;overflow:hidden;direction:ltr}
+.mt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#35c98a 0 70%,#ffd166 70% 90%,#ff4d4f 90%)}
+.mm{height:10px;border-radius:5px;background:#22262c;overflow:hidden;direction:ltr;margin:4px 0 2px}
+.mm i{display:block;height:100%;width:0;background:linear-gradient(90deg,#35c98a 0 70%,#ffd166 70% 90%,#ff4d4f 90%)}
+.mmr{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.mmr b.hot{color:var(--red)}
+.pre .pg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pre label{font-size:12px;color:var(--mute);display:grid;gap:3px}
+.pre input{min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:14px;font-weight:600;color:var(--ink);width:100%}
+.ng{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.ng button{flex:1;border:1px solid var(--line);background:var(--p3);border-radius:8px;min-height:34px;font-size:12.5px;font-weight:600;padding:0 6px;white-space:nowrap}
+.ng button:hover{border-color:var(--mute)}
 .th .r1{display:flex;gap:4px;align-items:center}
 .th .r1 input{flex:1;background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 6px;font-weight:700;font-size:14px}
 .th .r1 input:hover,.th .r1 input:focus{border-color:var(--line);outline:0;background:var(--bg)}
@@ -124,7 +142,7 @@ body.drag .ebox{border-color:var(--red)}
           <svg viewBox="0 0 160 70" fill="none" stroke="#ff4d4f" stroke-width="5" stroke-linecap="round"><path d="M6 35h6M22 22v26M38 8v54M54 18v34M70 4v62M86 14v42M102 26v18M118 10v50M134 22v26M150 32v6"/></svg>
           <h2>فایل صوتی رو بکش و اینجا رها کن</h2>
           <p>MP3، WAV، M4A، OGG، FLAC و حتی صدای فایل ویدیویی. چند فایل با هم = چند ترک برای میکس.</p>
-          <div class="row"><button class="hb acc" id="addB2">انتخاب فایل</button><button class="hb" id="recB2">ضبط با میکروفون</button><button class="hb" id="demoB2">امتحان با نمونه‌ی آماده</button></div>
+          <div class="row"><button class="hb acc" id="addB2">انتخاب فایل</button><button class="hb" id="recB2">ضبط با میکروفون</button><button class="hb" id="instB2">ساخت با ساز</button><button class="hb" id="drumB2">درام‌ساز</button><button class="hb" id="demoB2">امتحان با نمونه‌ی آماده</button></div>
         </div>
       </div>
     </div>
@@ -160,6 +178,7 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
       <h3>خروجی اصلی (مستر)</h3>
       <div class="sl"><label for="mVol">حجم کل</label><b id="mVolL"></b><input type="range" id="mVol" min="0" max="2" step="0.01" value="1"></div>
       <div class="sl"><label for="mBass">بیس کل</label><b id="mBassL"></b><input type="range" id="mBass" min="-12" max="15" step="0.5" value="0"></div>
+      <div class="sub" style="margin-top:4px">سطح خروجی</div><div class="mm"><i id="mmI"></i></div><div class="mmr"><span>اوج</span><b id="mmL">—</b></div>
       <div class="tg"><span>محدودکننده (لیمیتر)<small>جلوی ترکیدن و دیستورت صدا رو می‌گیره</small></span><input type="checkbox" class="sw" id="mLim" checked></div>
     </div>
     <div class="keys"><kbd>Space</kbd> پخش · <kbd>Ctrl</kbd>+<kbd>Z</kbd> واگرد · <kbd>Ctrl</kbd>+<kbd>X</kbd>/<kbd>C</kbd>/<kbd>V</kbd> برش/کپی/چسباندن · <kbd>Del</kbd> حذف · <kbd>S</kbd> دو تکه · <kbd>L</kbd> تکرار · <kbd>R</kbd> ضبط · <kbd>Ctrl</kbd>+چرخ ماوس بزرگ‌نمایی · کشیدن نوار بالای هر تکه = جابه‌جایی · دابل‌کلیک روی اسلایدر = حالت اول</div>
@@ -227,6 +246,63 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
     <div class="mrow"><button class="hb" id="dPrev">پیش‌نمایش</button><button class="hb acc" id="dAdd">ساخت ترک درام</button><button class="hb" id="dX">بستن</button></div>
   </div>
 </div>
+<style>
+.im{width:min(1040px,100%)}
+.ilist button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.irow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}
+.irow>div{display:grid;gap:4px}
+.irow label,.irow .lb{font-size:12.5px;font-weight:700;color:var(--mute)}
+.irow select{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:14px;color:var(--ink)}
+.sm{display:flex;gap:3px}
+.sm button{border:1px solid var(--line);background:var(--p2);border-radius:8px;min-height:40px;padding:0 10px;font-size:13px;font-weight:600}
+.sm button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.gen>span{font-size:12.5px;font-weight:700;color:var(--mute)}
+.gen select{width:auto;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--p3);padding:0 10px;font-size:13px;color:var(--ink)}
+.gen button{border:1px solid var(--line);background:var(--p3);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600}
+.gen button:hover{border-color:var(--red)}
+.proll{max-height:min(46vh,520px);overflow:auto;direction:ltr;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#iGrid{display:grid;width:max-content}
+#iGrid .lb2,#iGrid .hd{position:sticky;left:0;z-index:2;background:var(--p1);font-size:11.5px;font-weight:700;padding:0 6px;display:flex;align-items:center;justify-content:space-between;border-right:1px solid var(--line);border-bottom:1px solid #1b1f24;cursor:pointer;white-space:nowrap}
+#iGrid .lb2.k{background:#121418;color:var(--mute)}
+#iGrid .lb2.sc{color:#ffb3b4}
+#iGrid .lb2 small{font-weight:400;color:var(--mute);margin-left:6px}
+#iGrid .hc{position:sticky;top:0;z-index:1;background:var(--p1);font-size:10.5px;color:var(--mute);text-align:center;border-bottom:1px solid var(--line);line-height:20px}
+#iGrid .hc.B{color:#ff9a9b;font-weight:700}
+#iGrid .hc.p{background:var(--red);color:#fff}
+#iGrid .hd{top:0;z-index:3}
+#iGrid .x{border-right:1px solid #1b1f24;border-bottom:1px solid #1b1f24;cursor:pointer;background:#16191d}
+#iGrid .x.k{background:#121418}
+#iGrid .x.sc{background:#1c1a1e}
+#iGrid .x.b{border-left:1px solid #2c3138}
+#iGrid .x.B{border-left:1px solid #5a3a3c}
+#iGrid .x:hover{background:#2a2f36}
+#iGrid .x.n{background:var(--red);border-radius:4px 0 0 4px;border-right-color:var(--red)}
+#iGrid .x.nc{background:#d94043;border-right-color:#d94043}
+#iGrid .x.ne{border-radius:0 4px 4px 0;border-right-color:#1b1f24}
+#iGrid .x.n.ne{border-radius:4px}
+</style>
+<div class="modal hide" id="inst" role="dialog" aria-modal="true" aria-labelledby="inT">
+  <div class="mb dm im">
+    <h2 id="inT">سازها</h2>
+    <div class="chips ilist" id="iList"></div>
+    <div class="irow">
+      <div><label for="iKey">گام</label><div class="sm"><select id="iKey" aria-label="نت پایه"></select><select id="iScale" aria-label="نوع گام"></select></div></div>
+      <div><span class="lb">طول الگو</span><div class="sm" data-ig="bars"><button data-v="1">۱ میزان</button><button data-v="2">۲</button><button data-v="4">۴</button></div></div>
+      <div><span class="lb">طول نت بعدی</span><div class="sm" data-ig="len"><button data-v="1">۱/۱۶</button><button data-v="2">۱/۸</button><button data-v="4">۱/۴</button><button data-v="8">۱/۲</button><button data-v="16">۱ میزان</button></div></div>
+      <div><span class="lb">اکتاو</span><div class="sm"><button id="iOd" aria-label="اکتاو پایین‌تر">−</button><button id="iOl" disabled style="min-width:44px"></button><button id="iOu" aria-label="اکتاو بالاتر">+</button></div></div>
+      <div><span class="lb">نمایش</span><div class="sm"><button id="iOnly" aria-pressed="false">فقط نت‌های گام</button><button id="iClr">پاک کردن</button></div></div>
+    </div>
+    <div class="gen"><span>ساخت خودکار با</span><select id="iProg" aria-label="توالی آکورد"></select><button data-gn="chords">آکورد کشیده</button><button data-gn="stabs">آکورد ریتمیک</button><button data-gn="arp">آرپژ</button><button data-gn="bass">خط بیس</button><button data-gn="melody">ملودی تصادفی</button></div>
+    <div class="proll" id="iRoll"><div id="iGrid"></div></div>
+    <p class="dnote">روی خونه‌ها کلیک کن تا نت بذاری؛ دوباره کلیک کنی پاک میشه. روی اسم نت (سمت چپ) کلیک کنی صداش رو می‌شنوی. ردیف‌های صورتی نت‌های داخل گام هستن و با هم خوش‌صدان.</p>
+    <div class="dctl">
+      <div><label for="iLenSel">طول ترک</label><select id="iLenSel"><option value="song">به اندازه‌ی آهنگ (از نشانگر قرمز)</option><option value="4">۴ میزان</option><option value="8">۸ میزان</option><option value="16">۱۶ میزان</option><option value="32">۳۲ میزان</option></select></div>
+      <div class="tg" style="padding:0"><span>پخش همراه آهنگ<small>پیش‌نمایش با بقیه‌ی ترک‌ها هم‌زمان پخش میشه</small></span><input type="checkbox" class="sw" id="iWith" checked></div>
+    </div>
+    <div class="mrow"><button class="hb" id="iPrev">پیش‌نمایش</button><button class="hb acc" id="iAdd">ساخت ترک ساز</button><button class="hb" id="iX">بستن</button></div>
+  </div>
+</div>
 <div class="toast hide" id="toast"></div>
 <input type="file" id="fileIn" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.webm,.mp4" multiple class="hide">
 
@@ -292,6 +368,7 @@ function chain(c,t,m){
   const n={g:c.createGain(),b:bq(c,'lowshelf',110),m:bq(c,'peaking',1400),t:bq(c,'highshelf',5500),hp:bq(c,'highpass',10),lp:bq(c,'lowpass',20000),cp:c.createDynamicsCompressor(),mk:c.createGain(),p:c.createStereoPanner(),rs:c.createGain(),ds:c.createGain(),d:c.createDelay(2),fb:c.createGain()};
   n.m.Q.value=.8;n.hp.Q.value=.7;n.lp.Q.value=.7;
   n.g.connect(n.b);n.b.connect(n.m);n.m.connect(n.t);n.t.connect(n.hp);n.hp.connect(n.lp);n.lp.connect(n.cp);n.cp.connect(n.mk);n.mk.connect(n.p);
+  n.an=c.createAnalyser();n.an.fftSize=1024;n.p.connect(n.an);
   n.p.connect(m.in);n.p.connect(n.rs);n.rs.connect(m.rev);n.p.connect(n.ds);n.ds.connect(n.d);n.d.connect(n.fb);n.fb.connect(n.d);n.d.connect(m.in);
   applyT(n,t,c.sampleRate);return n;
 }
@@ -315,10 +392,11 @@ function play(from=head){
   if(loopOn()&&(from<sel.a||from>=sel.b))from=sel.a;
   live={start:ctx.currentTime+.04,from,chains:{},srcs:[]};
   for(const t of tracks){const n=chain(ctx,t,mst);live.chains[t.id]=n;const s=ctx.createBufferSource();s.buffer=t.buf;s.playbackRate.value=t.fx.speed;s.connect(n.g);if(sched(s,t,from,live.start))live.srcs.push(s);}
+  const bt=60/PJ.bpm;live.mk=Math.ceil(from/bt-1e-6);
   if(!playing)lastFrom=from;playing=true;updPlay();requestAnimationFrame(tick);
 }
 function stopSrc(){if(!live)return;const o=live;live=null;o.srcs.forEach(s=>{try{s.stop()}catch(e){}});setTimeout(()=>Object.values(o.chains).forEach(n=>Object.values(n).forEach(x=>x.disconnect())),500);}
-function pause(){pvStop(true);if(!playing)return;head=pos();playing=false;stopSrc();updPlay();draw();updTime();}
+function pause(){pvStop(true);ipvStop(true);if(!playing)return;head=pos();playing=false;stopSrc();updPlay();draw();updTime();}
 function stop(){const was=playing;pause();if(was)head=lastFrom;else head=0;draw();updTime();}
 function toggle(){playing?pause():play(head);}
 function restart(){if(playing)play(pos());}
@@ -327,11 +405,11 @@ function tick(){
   let p=pos();
   if(loopOn()&&p>=sel.b){play(sel.a);return;}
   if(p>=projEnd()+(hasTail()?2.5:0)){playing=false;stopSrc();head=Math.min(p,projEnd());updPlay();draw();updTime();return;}
-  head=p;follow();draw();updTime();drawSpec();requestAnimationFrame(tick);
+  head=p;follow();draw();updTime();drawSpec();meters();metro();requestAnimationFrame(tick);
 }
 const hasTail=()=>tracks.some(t=>t.fx.reverb>0||t.fx.echo>0);
 function follow(){const x=head*pps-scr.scrollLeft;if(x>scr.clientWidth-40||x<0)scr.scrollLeft=head*pps-40;}
-function updPlay(){$('#playB').innerHTML=playing?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';$('#playB').setAttribute('aria-label',playing?'توقف':'پخش');if(!playing)clearSpec();}
+function updPlay(){if(!playing)meters(true);$('#playB').innerHTML=playing?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';$('#playB').setAttribute('aria-label',playing?'توقف':'پخش');if(!playing)clearSpec();}
 function updTime(){$('#time').innerHTML=`${fmt(head)} <small>/ ${fmt(projEnd())}</small>`;}
 function seek(t){head=Math.max(0,t);if(playing)play(head);else{draw();updTime();}}
 $('#playB').onclick=toggle;$('#stopB').onclick=stop;$('#homeB').onclick=()=>{seek(0);scr.scrollLeft=0;};
@@ -376,7 +454,7 @@ function draw(){
   const st=step(),dec=st<.1?2:st<1?1:0;g.font='11px Vazir, Tahoma, sans-serif';g.textBaseline='alphabetic';
   for(let t=Math.floor(t0/st)*st;t<=t1+st;t+=st){const x=Math.round(t*pps-sl);g.fillStyle='#4a5059';g.fillRect(x,RULER-10,1,10);for(let j=1;j<5;j++)g.fillRect(Math.round(x+j*st*pps/5),RULER-4,1,4);g.fillStyle='#8d939d';g.fillText(fmt(t,dec),x+4,RULER-12);}
   if(sel){g.fillStyle='rgba(255,77,79,.35)';g.fillRect(sel.a*pps-sl,RULER-4,(sel.b-sel.a)*pps,4);}
-  // lanes
+  const gridOn=PJ.snap,bt=60/PJ.bpm;
   tracks.forEach((t,i)=>{
     const y=RULER+i*ROW;g.fillStyle=t.id===cur?'#161a1f':'#0f1114';g.fillRect(0,y,W,ROW);g.fillStyle='#22262c';g.fillRect(0,y+ROW-1,W,1);
     const d=dur(t),x0=t.offset*pps-sl,x1=(t.offset+d)*pps-sl;
@@ -398,6 +476,8 @@ function draw(){
     g.restore();
     if(t.id===cur){g.strokeStyle=t.color;g.lineWidth=1.5;g.beginPath();g.roundRect(x0+.75,cy+.75,x1-x0-1.5,ch-1.5,7);g.stroke();}
   });
+  if(gridOn&&bt*pps>=6){const sub=bt*pps>=40;for(let k=Math.floor(t0/bt);k*bt<=t1;k++){const x=Math.round(k*bt*pps-sl),bar=k%4===0;g.fillStyle=bar?'rgba(255,255,255,.16)':'rgba(255,255,255,.06)';g.fillRect(x,RULER,1,H-RULER);
+    if(bar||sub){g.fillStyle=bar?'#ff9a9b':'#6b717b';g.fillRect(x,0,1,bar?9:5);if(bar){g.fillStyle='#ff9a9b';g.font='700 11px Vazir, Tahoma, sans-serif';g.fillText(fa(k/4+1),x+3,10);}}}}
   if(sel){const i=tracks.findIndex(t=>t.id===sel.id);if(i>=0){const y=RULER+i*ROW,x=sel.a*pps-sl,w=Math.max(1,(sel.b-sel.a)*pps);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x,y+1,w,ROW-2);g.fillStyle='#fff';g.fillRect(x,y+1,1,ROW-2);g.fillRect(x+w-1,y+1,1,ROW-2);}}
   // playhead
   const hx=Math.round(head*pps-sl);if(hx>=-6&&hx<=W+6){g.fillStyle='#ff4d4f';g.fillRect(hx-1,0,2,H);g.beginPath();g.moveTo(hx-6,0);g.lineTo(hx+6,0);g.lineTo(hx,8);g.fill();}
@@ -420,7 +500,7 @@ function hit(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.client
 function onStrip(h){const tr=tracks[h.i];if(!tr||h.y<RULER)return null;const yy=h.y-RULER-h.i*ROW;return yy>=5&&yy<=5+STRIP+2&&h.t>=tr.offset&&h.t<=tr.offset+dur(tr)?tr:null;}
 cv.addEventListener('pointerdown',e=>{
   if(e.button)return;const h=hit(e);cv.setPointerCapture(e.pointerId);
-  if(h.y<RULER){drag={k:'seek'};seek(h.t);return;}
+  if(h.y<RULER){drag={k:'seek'};seek(snapT(h.t));return;}
   const tr=tracks[h.i];if(!tr){sel=null;draw();return;}
   selectTrack(tr.id);
   const st=onStrip(h);if(st){undoS.push(snap());drag={k:'move',tr,dx:h.t-tr.offset,moved:false};cv.style.cursor='grabbing';return;}
@@ -430,15 +510,15 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   const h=hit(e);
   if(!drag){cv.style.cursor=h.y<RULER?'pointer':onStrip(h)?'grab':tracks[h.i]?'text':'default';return;}
-  if(drag.k==='seek')seek(h.t);
-  else if(drag.k==='move'){drag.tr.offset=Math.max(0,h.t-drag.dx);drag.moved=true;if(sel&&sel.id===drag.tr.id)sel=null;draw();}
-  else if(Math.abs(h.x-drag.x0)>3)setSel(drag.tr,drag.a,h.t);
+  if(drag.k==='seek')seek(snapT(h.t));
+  else if(drag.k==='move'){drag.tr.offset=Math.max(0,snapT(h.t-drag.dx));drag.moved=true;if(sel&&sel.id===drag.tr.id)sel=null;draw();}
+  else if(Math.abs(h.x-drag.x0)>3)setSel(drag.tr,snapT(drag.a),snapT(h.t));
 });
 function setSel(tr,a,b){const s=Math.max(Math.min(a,b),tr.offset),e=Math.min(Math.max(a,b),tr.offset+dur(tr));sel=e>s?{id:tr.id,a:s,b:e}:null;draw();updStatus();updTools();}
 cv.addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;cv.style.cursor='';
   if(d.k==='sel'&&d.x0!==-999&&Math.abs(hit(e).x-d.x0)<=3){sel=null;seek(d.a);}
-  if(d.k==='move'){if(!d.moved)undoS.pop();else{redoS=[];layout();restart();}}
+  if(d.k==='move'){if(!d.moved)undoS.pop();else{redoS=[];layout();restart();updPrecise();}}
   updStatus();updTools();
 });
 cv.addEventListener('dblclick',e=>{const h=hit(e),tr=tracks[h.i];if(tr&&h.y>RULER){setSel(tr,tr.offset,tr.offset+dur(tr));}});
@@ -449,7 +529,7 @@ function renderHeads(){
   $('#heads').innerHTML=`<div class="rh" style="height:${RULER}px">${tracks.length?fa(tracks.length)+' ترک':''}</div>`+tracks.map(t=>`<div class="th${t.id===cur?' cur':''}" data-id="${t.id}" style="--c:${t.color}">
   <div class="r1"><input value="${esc(t.name)}" data-a="name" aria-label="نام ترک"><button class="m" data-a="mute" aria-pressed="${t.mute}" title="بی‌صدا">M</button><button class="s" data-a="solo" aria-pressed="${t.solo}" title="فقط همین">S</button><button class="x" data-a="del" title="حذف ترک" aria-label="حذف ترک">✕</button></div>
   <div class="r2"><span>صدا</span><input type="range" min="0" max="2" step="0.01" value="${t.vol}" data-a="vol" aria-label="حجم صدا"><b>${fa(Math.round(t.vol*100))}٪</b></div>
-  <div class="r2"><span>بالانس</span><input type="range" dir="ltr" min="-1" max="1" step="0.01" value="${t.pan}" data-a="pan" aria-label="چپ و راست"><b>${panL(t.pan)}</b></div></div>`).join('');
+  <div class="r2"><span>بالانس</span><input type="range" dir="ltr" min="-1" max="1" step="0.01" value="${t.pan}" data-a="pan" aria-label="چپ و راست"><b>${panL(t.pan)}</b></div><div class="mt"><i></i></div></div>`).join('');
 }
 const panL=v=>Math.abs(v)<.02?'وسط':(v<0?'چ ':'ر ')+fa(Math.round(Math.abs(v)*100));
 const hT=el=>tracks.find(t=>t.id===+el.closest('.th').dataset.id);
@@ -469,7 +549,7 @@ function renderInsp(nameOnly){
   if(nameOnly&&t){const n=box.querySelector('h3 span');if(n)n.textContent=t.name;return;}
   if(!t){box.innerHTML='<h3>افکت‌های ترک</h3><div class="none">یک ترک اضافه یا انتخاب کن تا بیس، اکو، ریورب و بقیه‌ی افکت‌هاش اینجا بیاد.</div>';return;}
   box.style.setProperty('--c',t.color);
-  box.innerHTML=`<h3><i></i><span></span></h3><div class="chips">${Object.keys(PRESETS).map(k=>`<button data-p="${k}">${k}</button>`).join('')}</div><div class="sub">اکولایزر</div>`+
+  box.innerHTML=`<h3><i></i><span></span></h3>${preciseHTML()}<div class="sub">حالت‌های آماده</div><div class="chips">${Object.keys(PRESETS).map(k=>`<button data-p="${k}">${k}</button>`).join('')}</div><div class="sub">اکولایزر</div>`+
   FX.map(o=>o.g?`<div class="sub">${o.g}</div>`+(o.g==='افکت'?'':''):`<div class="sl"><label for="fx-${o.k}">${o.l}</label><b data-r="${o.k}" title="برگرداندن به حالت اول">${fa(o.f(t.fx[o.k]))}</b><input type="range" id="fx-${o.k}" data-k="${o.k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${t.fx[o.k]}"></div>`).join('').replace('<div class="sub">افکت</div>',`<div class="tg"><span>یکنواخت‌کننده (کمپرسور)<small>صداهای آروم و بلند رو هم‌سطح می‌کنه؛ صدا پرتر میشه</small></span><input type="checkbox" class="sw" id="fx-comp" ${t.fx.comp?'checked':''}></div><div class="sub">افکت</div>`);
   box.querySelector('h3 span').textContent=t.name;
 }
@@ -494,7 +574,7 @@ function pushUndo(){undoS.push(snap());if(undoS.length>80)undoS.shift();redoS=[]
 function restore(s){tracks=s.tracks.map(t=>({...t,fx:{...t.fx}}));cur=s.cur;sel=s.sel;afterChange();}
 function undo(){if(!undoS.length)return toast('چیزی برای واگرد نیست.');redoS.push(snap());restore(undoS.pop());}
 function redo(){if(!redoS.length)return;undoS.push(snap());restore(redoS.pop());}
-function afterChange(){renderHeads();renderInsp();$('#empty').classList.toggle('hide',tracks.length>0);layout();updStatus();updTools();restart();}
+function afterChange(){renderHeads();renderInsp();updPrecise();$('#empty').classList.toggle('hide',tracks.length>0);layout();updStatus();updTools();restart();}
 
 /* ---------- buffer helpers ---------- */
 const nb=(ch,len,sr)=>new AudioBuffer({numberOfChannels:ch,length:Math.max(1,len|0),sampleRate:sr});
@@ -563,7 +643,8 @@ async function addFiles(files){
   ensureCtx();files=[...files];if(!files.length)return;
   let ok=0;
   for(const f of files){toast(`در حال خوندن «${f.name}»…`);let b;try{b=await ctx.decodeAudioData(await f.arrayBuffer());}catch(e){toast(`«${f.name}» قابل خوندن نیست.`);continue;}
-    if(!ok)pushUndo();const nm=f.name.replace(/\.[^.]+$/,''),tr=addTrack(b,nm,0);ok++;
+    const wasEmpty=!tracks.length;if(!ok)pushUndo();const nm=f.name.replace(/\.[^.]+$/,''),tr=addTrack(b,nm,0);ok++;
+    if(wasEmpty){const v=detectBPM(b);if(v)setBpm(v);}
     if($('#autoSep').checked)await stems(tr,true);}
   if(ok)toast(ok>1?`${fa(ok)} ترک اضافه شد.`:'ترک اضافه شد. برای انتخاب روی موج صدا بکش.');
 }
@@ -662,6 +743,7 @@ const c0=e=>e.code;
 addEventListener('keydown',e=>{
   const tg=e.target,typing=(tg.tagName==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox')||tg.tagName==='TEXTAREA';
   if(!$('#busy').classList.contains('hide'))return;
+  if(!$('#inst').classList.contains('hide')){if(e.key==='Escape')closeInst();else if(c0(e)==='Space'&&!typing&&tg.tagName!=='BUTTON'&&tg.tagName!=='SELECT'){e.preventDefault();ipvToggle();}return;}
   if(!$('#drum').classList.contains('hide')){if(e.key==='Escape')closeDrum();else if(c0(e)==='Space'&&!typing&&tg.tagName!=='BUTTON'){e.preventDefault();pvToggle();}return;}
   if(!$('#exp').classList.contains('hide')){if(e.key==='Escape')$('#exp').classList.add('hide');return;}
   if(typing)return;
@@ -686,6 +768,10 @@ addEventListener('keydown',e=>{
   else if(k==='-')zoomTo(pps/1.5,head*pps-scr.scrollLeft);
   else if(k==='0')fit();
   else if(k==='escape'){sel=null;draw();updStatus();updTools();}
+  else if(e.altKey&&(k==='arrowleft'||k==='arrowright')){e.preventDefault();nudge((k==='arrowright'?1:-1)*(e.shiftKey?60/PJ.bpm:.01));}
+  else if(c==='KeyG')$('#snapB').click();
+  else if(c==='KeyM')$('#metB').click();
+  else if(c==='KeyI')openInst();
   else if(k==='arrowup'||k==='arrowdown'){const i=tracks.findIndex(t=>t.id===cur)+(k==='arrowup'?-1:1);if(tracks[i]){e.preventDefault();selectTrack(tracks[i].id);}}
 });
 
@@ -809,7 +895,7 @@ const DP={
  'خالی':{bpm:100,sw:0,p:{}},
 };
 const D={bpm:90,sw:0,g:{}};
-function loadPreset(k){const P=DP[k];D.bpm=P.bpm;D.sw=P.sw;for(const [id] of DK){const s=P.p[id]||'';D.g[id]=Array.from({length:16},(_,i)=>s[i]==='X'?2:s[i]==='x'?1:0);}$('#dBpm').value=D.bpm;$('#dSw').value=D.sw;dSwL();drawGrid();}
+function loadPreset(k){const P0=DP[k];if(!tracks.length)setBpm(P0.bpm);D.sw=P0.sw;for(const [id] of DK){const s=P0.p[id]||'';D.g[id]=Array.from({length:16},(_,i)=>s[i]==='X'?2:s[i]==='x'?1:0);}$('#dBpm').value=PJ.bpm;$('#dSw').value=D.sw;dSwL();drawGrid();}
 const dSwL=()=>{$('#dSwL').textContent=fa(D.sw)+'٪';};
 function drawGrid(){$('#dGrid').innerHTML=DK.map(([id,l])=>`<div class="dr"><button class="dl" data-snd="${id}">${l}</button>${D.g[id].map((v,i)=>`<i class="c v${v}${i%4===0?' q':''}" data-id="${id}" data-i="${i}"></i>`).join('')}</div>`).join('');}
 $('#dPre').innerHTML=Object.keys(DP).map(k=>`<button data-p="${k}">${k}</button>`).join('');
@@ -819,9 +905,9 @@ $('#dGrid').addEventListener('click',e=>{
   if(c){const id=c.dataset.id,i=+c.dataset.i,v=(D.g[id][i]+1)%3;D.g[id][i]=v;c.className=`c v${v}${i%4===0?' q':''}`;if(v&&!pv){ensureCtx();const o=ctx.createGain();o.connect(mst.in);drumHit(ctx,o,id,ctx.currentTime+.01,v===2?1.3:1);}return;}
   const s=e.target.closest('[data-snd]');if(s){ensureCtx();const o=ctx.createGain();o.connect(mst.in);drumHit(ctx,o,s.dataset.snd,ctx.currentTime+.01,1.15);}
 });
-$('#dBpm').oninput=e=>{const v=+e.target.value;if(v>=40&&v<=260)D.bpm=v;};
+$('#dBpm').oninput=e=>{const v=+e.target.value;if(v>=40&&v<=260)setBpm(v,'d');};
 $('#dSw').oninput=e=>{D.sw=+e.target.value;dSwL();};
-$('#dDet').onclick=()=>{const t=tracks.find(x=>x.name==='درام')||curT();if(!t)return toast('اول یک ترک اضافه یا انتخاب کن.');const v=detectBPM(t.buf);if(!v)return toast('تشخیص ممکن نشد؛ ترک خیلی کوتاهه.');D.bpm=v;$('#dBpm').value=v;toast(`سرعت تقریبی «${t.name}»: ${fa(v)} BPM. اگه درست نبود، دستی اصلاحش کن.`);};
+$('#dDet').onclick=()=>{const t=tracks.find(x=>x.name==='درام')||curT();if(!t)return toast('اول یک ترک اضافه یا انتخاب کن.');const v=detectBPM(t.buf);if(!v)return toast('تشخیص ممکن نشد؛ ترک خیلی کوتاهه.');setBpm(v);toast(`سرعت تقریبی «${t.name}»: ${fa(v)} BPM. اگه درست نبود، دستی اصلاحش کن.`);};
 
 const NC=new WeakMap(),noiseOf=c=>{let n=NC.get(c);if(!n){n=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NC.set(c,n);}return n;};
 function drumHit(c,dest,id,t,v){
@@ -837,16 +923,16 @@ function drumHit(c,dest,id,t,v){
 }
 const stepT=(i,st,sd)=>st+i*sd+((i%2)?D.sw/100*sd*.6:0);
 async function renderDrums(bars){
-  const sr=ctx.sampleRate,sd=60/D.bpm/4,len=bars*16*sd+.7,oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr),out=oc.createGain();out.gain.value=.9;out.connect(oc.destination);
+  const sr=ctx.sampleRate,sd=60/PJ.bpm/4,len=bars*16*sd+.7,oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr),out=oc.createGain();out.gain.value=.9;out.connect(oc.destination);
   for(let s=0;s<bars*16;s++){const i=s%16,tt=stepT(s,0,sd);for(const [id] of DK){const v=D.g[id][i];if(v)drumHit(oc,out,id,tt,v===2?1.3:1);}}
   return oc.startRendering();
 }
 $('#dAdd').onclick=async()=>{
   if(!DK.some(([id])=>D.g[id].some(Boolean)))return toast('هیچ ضربه‌ای نذاشتی؛ روی خونه‌ها کلیک کن یا یک حالت آماده بزن.');
-  ensureCtx();const bd=60/D.bpm*4,sel_=$('#dLen').value;
+  ensureCtx();const bd=60/PJ.bpm*4,sel_=$('#dLen').value;
   let bars=sel_==='song'?Math.ceil(Math.max(0,projEnd()-head)/bd):+sel_;if(!bars||bars<1)bars=8;if(bars>200)bars=200;
   const b=$('#dAdd'),old=b.textContent;b.disabled=true;b.textContent='در حال ساخت…';
-  try{const buf=await renderDrums(bars);pvStop(false);pushUndo();addTrack(buf,`درام‌ساز ${fa(D.bpm)}`,head,{color:COLORS[0]});closeDrum();toast(`ترک درام ساخته شد (${fa(bars)} میزان از جایی که نشانگر قرمز بود). با کشیدن نوار رنگی بالاش می‌تونی جابه‌جاش کنی.`);}
+  try{const buf=await renderDrums(bars);pvStop(false);pushUndo();addTrack(buf,`درام‌ساز ${fa(PJ.bpm)}`,head,{color:COLORS[0]});closeDrum();toast(`ترک درام ساخته شد (${fa(bars)} میزان از جایی که نشانگر قرمز بود). با کشیدن نوار رنگی بالاش می‌تونی جابه‌جاش کنی.`);}
   catch(e){console.error(e);toast('ساخت درام ناموفق بود.');}
   finally{b.disabled=false;b.textContent=old;}
 };
@@ -854,7 +940,7 @@ let pv=null;
 function mark(i){$$('#dGrid .c.p').forEach(x=>x.classList.remove('p'));if(pv)$$(`#dGrid .c[data-i="${i}"]`).forEach(x=>x.classList.add('p'));}
 function pvTick(){
   if(!pv)return;const c=ctx;
-  while(pv.next<c.currentTime+.15){const sd=60/D.bpm/4,i=pv.step%16,tt=stepT(pv.step,pv.t0,sd);
+  while(pv.next<c.currentTime+.15){const sd=60/PJ.bpm/4,i=pv.step%16,tt=stepT(pv.step,pv.t0,sd);
     for(const [id] of DK){const v=D.g[id][i];if(v)drumHit(c,pv.out,id,tt,v===2?1.3:1);}
     setTimeout(()=>mark(i),Math.max(0,(tt-c.currentTime)*1000));pv.step++;pv.next=stepT(pv.step,pv.t0,sd);}
 }
@@ -869,13 +955,209 @@ function pvStop(fromPause){
 }
 function pvToggle(){pv?pvStop(false):pvStart();}
 $('#dPrev').onclick=pvToggle;
-function openDrum(){if(!Object.keys(D.g).length)loadPreset('هیپ‌هاپ');$('#dBpm').value=D.bpm;$('#dSw').value=D.sw;dSwL();$('#drum').classList.remove('hide');$('#dPrev').focus();}
+function openDrum(){if(!Object.keys(D.g).length)loadPreset('هیپ‌هاپ');$('#dBpm').value=PJ.bpm;$('#dSw').value=D.sw;dSwL();$('#drum').classList.remove('hide');$('#dPrev').focus();}
 function closeDrum(){pvStop(false);$('#drum').classList.add('hide');}
 $('#drumB').onclick=openDrum;$('#dX').onclick=closeDrum;
 $('#drum').addEventListener('click',e=>{if(e.target.id==='drum')closeDrum();});
 
-renderHeads();renderInsp();updTools();layout();
-window.__mixer={stems:()=>stems(curT(),false),detectBPM,D,loadPreset,renderDrums:b=>renderDrums(b),get tracks(){return tracks},get sel(){return sel},op,seek,setSel,get head(){return head}};
+
+/* ================= project tempo, snap, metronome ================= */
+const PJ={bpm:90,snap:false,met:false};
+function setBpm(v,from){v=Math.round(clamp(+v||90,40,260));PJ.bpm=v;if(from!=='t')$('#bpm').value=v;if(from!=='d'&&$('#dBpm'))$('#dBpm').value=v;draw();}
+$('#bpm').addEventListener('change',e=>{setBpm(e.target.value);restart();});
+$('#bpm').addEventListener('input',e=>{const v=+e.target.value;if(v>=40&&v<=260)setBpm(v,'t');});
+let taps=[];
+$('#tapB').onclick=()=>{const n=performance.now();taps=taps.filter(x=>n-x<2500);taps.push(n);if(taps.length>=3){const d=(taps.at(-1)-taps[0])/(taps.length-1);setBpm(60000/d);toast(`سرعت: ${fa(PJ.bpm)} BPM`);}else toast('ادامه بده؛ با ریتم آهنگ چند بار دیگه بزن.');};
+$('#snapB').onclick=()=>{PJ.snap=!PJ.snap;$('#snapB').setAttribute('aria-pressed',PJ.snap);draw();toast(PJ.snap?'جابه‌جایی و انتخاب حالا به ضرب‌ها می‌چسبه؛ خطوط ضرب روی صفحه نشون داده شد.':'چسبیدن به ضرب خاموش شد.');};
+$('#metB').onclick=()=>{PJ.met=!PJ.met;$('#metB').setAttribute('aria-pressed',PJ.met);if(playing&&live){const bt=60/PJ.bpm;live.mk=Math.ceil(pos()/bt-1e-6);}};
+function snapT(x){if(!PJ.snap)return x;const g=60/PJ.bpm/2;return Math.max(0,Math.round(x/g)*g);}
+function metro(){
+  if(!PJ.met||!live)return;const bt=60/PJ.bpm,p=pos();
+  while(live.mk*bt<p+.12){const k=live.mk++,tt=live.start+(k*bt-live.from);if(tt<ctx.currentTime-.01)continue;
+    const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=k%4===0?1600:1050;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.35,tt+.002);g.gain.exponentialRampToValueAtTime(.001,tt+.06);o.connect(g);g.connect(ctx.destination);o.start(tt);o.stop(tt+.08);}
+}
+
+/* ================= meters ================= */
+const LV=new Map(),TB=new Float32Array(2048);let mHold=0,mHoldT=0;
+const toW=pk=>{const db=20*Math.log10(pk+1e-9);return clamp((db+48)/48,0,1);};
+function meters(reset){
+  if(reset||!live){LV.clear();$$('.th .mt i').forEach(i=>i.style.width='0');$('#mmI').style.width='0';return;}
+  for(const t of tracks){const n=live.chains[t.id],el=$(`.th[data-id="${t.id}"] .mt i`);if(!n||!el)continue;
+    const a=TB.subarray(0,n.an.fftSize);n.an.getFloatTimeDomainData(a);let pk=0;for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(v>pk)pk=v;}
+    const w=Math.max(toW(pk),(LV.get(t.id)||0)*.92);LV.set(t.id,w);el.style.width=(w*100).toFixed(1)+'%';}
+  const a=TB.subarray(0,mst.an.fftSize);mst.an.getFloatTimeDomainData(a);let pk=0;for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(v>pk)pk=v;}
+  const w=Math.max(toW(pk),(LV.get('m')||0)*.92);LV.set('m',w);$('#mmI').style.width=(w*100).toFixed(1)+'%';
+  const now=performance.now();if(pk>mHold||now-mHoldT>1500){mHold=pk;mHoldT=now;const db=20*Math.log10(pk+1e-9),L=$('#mmL');L.textContent=pk<1e-4?'—':fa((db>0?'+':'')+db.toFixed(1))+' dB';L.classList.toggle('hot',db>-.5);}
+}
+
+/* ================= precise track controls ================= */
+function preciseHTML(){return `<div class="pre"><div class="sub">تنظیم دقیق</div><div class="pg3">
+<label>شروع (ثانیه)<input type="number" data-pr="start" step="0.001" min="0" dir="ltr"></label>
+<label>حجم (dB)<input type="number" data-pr="db" step="0.1" min="-60" max="6" dir="ltr"></label>
+<label>بالانس<input type="number" data-pr="pan" step="1" min="-100" max="100" dir="ltr"></label></div>
+<div class="ng" dir="ltr"><button data-ng="-b" title="Alt+Shift+←">− ۱ ضرب</button><button data-ng="-ms" title="Alt+←">− ۱۰ms</button><button data-ng="+ms" title="Alt+→">+ ۱۰ms</button><button data-ng="+b" title="Alt+Shift+→">+ ۱ ضرب</button></div>
+<div class="ng"><button data-mv="-1">↑ ترک بالاتر</button><button data-mv="1">↓ ترک پایین‌تر</button><button data-ng="0">شروع از صفر</button></div></div>`;}
+function updPrecise(){const t=curT();if(!t)return;const q=k=>$(`#insp [data-pr="${k}"]`);if(!q('start'))return;const a=document.activeElement;
+  if(a!==q('start'))q('start').value=t.offset.toFixed(3);if(a!==q('db'))q('db').value=t.vol<=0.001?-60:(20*Math.log10(t.vol)).toFixed(1);if(a!==q('pan'))q('pan').value=Math.round(t.pan*100);}
+function nudge(d){const t=curT();if(!t)return;pushUndo();t.offset=d===0?0:Math.max(0,t.offset+d);if(sel&&sel.id===t.id)sel=null;layout();restart();updPrecise();updStatus();}
+$('#insp').addEventListener('change',e=>{const k=e.target.dataset.pr,t=curT();if(!k||!t)return;const v=+e.target.value;if(!isFinite(v))return updPrecise();pushUndo();
+  if(k==='start'){t.offset=Math.max(0,v);if(sel&&sel.id===t.id)sel=null;layout();}
+  else if(k==='db')t.vol=v<=-60?0:clamp(Math.pow(10,v/20),0,2);
+  else if(k==='pan')t.pan=clamp(v/100,-1,1);
+  renderHeads();applyLive();draw();restart();updPrecise();});
+$('#insp').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.pr)e.target.blur();});
+$('#insp').addEventListener('click',e=>{const g=e.target.closest('[data-ng]'),m=e.target.closest('[data-mv]');
+  if(g){const v=g.dataset.ng,bt=60/PJ.bpm;nudge(v==='0'?0:{'-b':-bt,'+b':bt,'-ms':-.01,'+ms':.01}[v]);}
+  if(m){const i=tracks.findIndex(x=>x.id===cur),j=i+(+m.dataset.mv);if(i<0||j<0||j>=tracks.length)return;pushUndo();[tracks[i],tracks[j]]=[tracks[j],tracks[i]];afterChange();}});
+$('#heads').addEventListener('change',e=>{if(e.target.dataset.a==='vol'||e.target.dataset.a==='pan')updPrecise();});
+
+/* ================= instruments ================= */
+const NEN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],NFA=['دو','دو دیز','ر','ر دیز','می','فا','فا دیز','سل','سل دیز','لا','لا دیز','سی'];
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+const INST=[
+ {k:'piano',l:'پیانو',o:4},{k:'epiano',l:'الکتریک پیانو',o:4},{k:'guitar',l:'گیتار',o:3},{k:'santur',l:'سنتور',o:4},
+ {k:'strings',l:'ویولن‌ها',o:4},{k:'pad',l:'پد فضایی',o:3},{k:'organ',l:'ارگ',o:4},{k:'flute',l:'نی / فلوت',o:5},
+ {k:'bells',l:'زنگوله',o:5},{k:'pluck',l:'پلاک',o:4},{k:'lead',l:'لید سینث',o:4},{k:'sub',l:'بیس ۸۰۸',o:1},{k:'bass',l:'بیس سینث',o:2},
+];
+const SCALES={major:['ماژور (شاد)',[0,2,4,5,7,9,11]],minor:['مینور (غمگین)',[0,2,3,5,7,8,10]],harm:['هارمونیک مینور',[0,2,3,5,7,8,11]],hijaz:['حجاز (شرقی)',[0,1,4,5,7,8,10]],dorian:['دورین (لوفای و جاز)',[0,2,3,5,7,9,10]]};
+const PROGS={'پاپ':[0,4,5,3],'احساسی':[5,3,0,4],'کلاسیک':[0,5,3,4],'سینمایی':[0,5,2,6],'لوفای':[1,4,0,0],'ساده':[0,3,0,4]};
+const S={inst:'piano',oct:4,bars:2,len:2,key:0,scale:'minor',only:false,notes:[],prog:'احساسی'};
+
+const KS=new Map();
+function ksBuf(sr,f,type){
+  const key=type+'|'+sr+'|'+f.toFixed(3);let b=KS.get(key);if(b)return b;
+  const g=type==='guitar',len=Math.floor(sr*(g?2.6:3.2)),N=Math.max(2,Math.floor(sr/f-.5)),a=g?.5:.6,loss=g?.9965:.9988,y=new Float32Array(len);
+  let s=(f*1000)|0;const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x3fffffff-1;};
+  let lp=0,mean=0;for(let i=0;i<N;i++){const r=rnd();lp=g?lp+.55*(r-lp):r;y[i]=lp;mean+=lp;}mean/=N;for(let i=0;i<N;i++)y[i]-=mean;
+  y[N]=loss*y[0];for(let i=N+1;i<len;i++)y[i]=loss*(a*y[i-N]+(1-a)*y[i-N-1]);
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(y[i]));for(let i=0;i<len;i++)y[i]/=pk||1;
+  b=new AudioBuffer({numberOfChannels:1,length:len,sampleRate:sr});b.copyToChannel(y,0);b._r=f*(N+1-a)/sr;KS.set(key,b);return b;
+}
+function note(c,dest,k,t,m,d,v=1){
+  const f=mtof(m);
+  const env=(a,dc,s,r,pk)=>{const g=c.createGain(),G=g.gain,e=t+Math.max(d,a+.005);G.setValueAtTime(0,t);G.linearRampToValueAtTime(pk*v,t+a);G.setTargetAtTime(pk*v*s,t+a,Math.max(.001,dc/3));G.setTargetAtTime(0,e,Math.max(.005,r/4));g.connect(dest);return{g,end:e+r};};
+  const O=(type,fr,end,det=0)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(fr,t);o.detune.value=det;o.start(t);o.stop(end+.05);return o;};
+  const lfo=(rate,depth,end,delay=0)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(depth,t+delay+.2);o.connect(g);o.start(t);o.stop(end+.05);return g;};
+  const into=(src,gain,node)=>{const g=c.createGain();g.gain.value=gain;src.connect(g);g.connect(node);return g;};
+  switch(k){
+    case 'piano':{const E=env(.002,1.8,0,.35,.32),lp=bq(c,'lowpass',Math.min(f*10,16000));lp.frequency.setTargetAtTime(Math.min(f*3,12000),t,.3);lp.connect(E.g);
+      into(O('sine',f,E.end),1,lp);into(O('triangle',f*2,E.end,2),.22,lp);into(O('sine',f*3,E.end,-2),.07,lp);break;}
+    case 'epiano':{const E=env(.002,2.4,0,.45,.3),car=O('sine',f,E.end),mod=O('sine',f,E.end),mg=c.createGain();mg.gain.setValueAtTime(f*2.2,t);mg.gain.setTargetAtTime(f*.25,t,.25);mod.connect(mg);mg.connect(car.frequency);car.connect(E.g);
+      const tine=O('sine',f*7,t+.3),tg=c.createGain();tg.gain.setValueAtTime(.05*v,t);tg.gain.exponentialRampToValueAtTime(.0005,t+.25);tine.connect(tg);tg.connect(dest);break;}
+    case 'bells':{const E=env(.001,3,0,1.4,.2),car=O('sine',f,E.end),mod=O('sine',f*3.5,E.end),mg=c.createGain();mg.gain.setValueAtTime(f*3,t);mg.gain.setTargetAtTime(f*.3,t,.6);mod.connect(mg);mg.connect(car.frequency);car.connect(E.g);break;}
+    case 'organ':{const E=env(.01,.1,1,.08,.2),tr=c.createGain();tr.gain.value=1;const lf=lfo(6,.12,E.end);lf.connect(tr.gain);tr.connect(E.g);
+      [[1,1],[2,.6],[3,.4],[4,.25],[6,.12]].forEach(([h,a])=>into(O('sine',f*h,E.end),a/2.4,tr));break;}
+    case 'strings':{const E=env(.28,.6,.85,.5,.13),lp=bq(c,'lowpass',Math.min(3200,f*8));lp.connect(E.g);const vb=lfo(5.2,9,E.end,.25);
+      for(const dt of [-9,0,9]){const o=O('sawtooth',f,E.end,dt);vb.connect(o.detune);into(o,.33,lp);}break;}
+    case 'pad':{const E=env(.7,1,.8,1.5,.11),lp=bq(c,'lowpass',Math.min(1400,f*5));lp.connect(E.g);const w=lfo(.25,300,E.end);w.connect(lp.frequency);
+      for(const dt of [-14,-5,5,14])into(O(dt%2?'sawtooth':'triangle',f,E.end,dt),.25,lp);into(O('sine',f/2,E.end),.3,lp);break;}
+    case 'lead':{const E=env(.01,.2,.7,.15,.12),lp=bq(c,'lowpass',f*7);lp.frequency.setTargetAtTime(f*3,t,.12);lp.Q.value=4;lp.connect(E.g);const vb=lfo(5.5,14,E.end,.25);
+      const a=O('square',f,E.end),b=O('sawtooth',f,E.end,8);vb.connect(a.detune);vb.connect(b.detune);into(a,.5,lp);into(b,.5,lp);break;}
+    case 'pluck':{const E=env(.002,.45,0,.2,.3),lp=bq(c,'lowpass',Math.min(f*14,15000));lp.frequency.setTargetAtTime(f*1.3,t,.07);lp.connect(E.g);into(O('sawtooth',f,E.end),.6,lp);into(O('square',f,E.end,6),.25,lp);into(O('sine',f/2,E.end),.3,E.g);break;}
+    case 'flute':{const E=env(.08,.3,.85,.15,.24),vb=lfo(5,10,E.end,.3),a=O('sine',f,E.end);vb.connect(a.detune);into(a,1,E.g);into(O('triangle',f*2,E.end),.08,E.g);
+      const s=c.createBufferSource();s.buffer=noiseOf(c);const bp=bq(c,'bandpass',f*2);bp.Q.value=1.5;s.connect(bp);into(bp,.09,E.g);s.start(t,Math.random()*.4);s.stop(E.end);break;}
+    case 'sub':{const E=env(.003,.9,.75,.25,.62),o=O('sine',f,E.end);o.frequency.setValueAtTime(f*2.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.045);
+      const ws=c.createWaveShaper(),cu=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cu[i]=Math.tanh(2.2*x)/Math.tanh(2.2);}ws.curve=cu;o.connect(ws);ws.connect(E.g);break;}
+    case 'bass':{const E=env(.003,.25,.6,.08,.26),lp=bq(c,'lowpass',f*9);lp.Q.value=6;lp.frequency.setTargetAtTime(f*2.2,t,.09);lp.connect(E.g);into(O('sawtooth',f,E.end),.7,lp);into(O('square',f/2,E.end),.4,lp);break;}
+    case 'guitar':case 'santur':{const g=k==='guitar',E=env(.001,g?3:4,1,g?.12:.9,g?.42:.32),b=ksBuf(c.sampleRate,f,k);
+      for(const dt of g?[0]:[-4,4]){const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=b._r;s.detune.value=dt;s.connect(E.g);s.start(t);s.stop(Math.min(E.end,t+b.duration/b._r));}
+      if(!g){const s=c.createBufferSource();s.buffer=noiseOf(c);const hp=bq(c,'bandpass',f*4);s.connect(hp);const hg=c.createGain();hg.gain.setValueAtTime(.12*v,t);hg.gain.exponentialRampToValueAtTime(.001,t+.03);hp.connect(hg);hg.connect(dest);s.start(t);s.stop(t+.05);}break;}
+  }
+}
+const inScale=m=>SCALES[S.scale][1].includes(((m-S.key)%12+12)%12);
+const baseM=()=>12*(S.oct+1);
+function rows(){const r=[];for(let m=baseM()+24;m>=baseM();m--)if(!S.only||inScale(m))r.push(m);return r;}
+const cols=()=>S.bars*16;
+const cover=(m,s)=>S.notes.find(n=>n.m===m&&s>=n.s&&s<n.s+n.l);
+function drawRoll(){
+  const R=rows(),C=cols(),cw=C>32?24:30;
+  const g=$('#iGrid');g.style.gridTemplateColumns=`104px repeat(${C},${cw}px)`;g.style.gridAutoRows='22px';
+  let h=`<div class="hd">نت</div>`;for(let s=0;s<C;s++)h+=`<div class="hc${s%16===0?' B':''}" data-hs="${s}">${s%16===0?fa(s/16+1):s%4===0?'·':''}</div>`;
+  const start=new Map();for(const n of S.notes)start.set(n.m+':'+n.s,n);
+  for(const m of R){const pc=m%12,k=NEN[pc].includes('#'),sc=inScale(m),oct=Math.floor(m/12)-1;
+    h+=`<div class="lb2${k?' k':''}${sc?' sc':''}" data-au="${m}">${NEN[pc]}${oct}<small>${NFA[pc]}</small></div>`;
+    for(let s=0;s<C;s++){const n=cover(m,s);let c='x'+(k?' k':'')+(sc?' sc':'')+(s%16===0?' B':s%4===0?' b':'');
+      if(n){c+=n.s===s?' n':' nc';if(s===Math.min(C,n.s+n.l)-1)c+=' ne';}
+      h+=`<div class="${c}" data-m="${m}" data-s="${s}"></div>`;}}
+  g.innerHTML=h;$('#iOl').textContent=fa(S.oct);
+}
+function audition(m,d=.4){ensureCtx();const o=ctx.createGain();o.connect(mst.in);note(ctx,o,S.inst,ctx.currentTime+.01,m,d);setTimeout(()=>o.disconnect(),4000);}
+$('#iGrid').addEventListener('click',e=>{
+  const x=e.target.closest('.x'),au=e.target.closest('[data-au]');
+  if(au)return audition(+au.dataset.au);if(!x)return;
+  const m=+x.dataset.m,s=+x.dataset.s,n=cover(m,s);
+  if(n){S.notes=S.notes.filter(q=>q!==n);}
+  else{const l=Math.min(S.len,cols()-s);S.notes=S.notes.filter(q=>!(q.m===m&&q.s<s+l&&q.s+q.l>s));S.notes.push({m,s,l});if(!ipv)audition(m,l*60/PJ.bpm/4);}
+  drawRoll();
+});
+function syncSm(){$$('#inst [data-ig]').forEach(w=>w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[w.dataset.ig])===b.dataset.v)));$('#iOnly').setAttribute('aria-pressed',S.only);$$('#iList button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===S.inst));}
+$$('#inst [data-ig]').forEach(w=>w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[w.dataset.ig]=+b.dataset.v;syncSm();drawRoll();}));
+$('#iList').innerHTML=INST.map(i=>`<button data-i="${i.k}">${i.l}</button>`).join('');
+$('#iList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const I=INST.find(i=>i.k===b.dataset.i);
+  if(S.inst!==I.k){const d=I.o-S.oct;S.inst=I.k;if(d){S.oct=I.o;S.notes.forEach(n=>n.m+=12*d);}}syncSm();drawRoll();audition(baseM()+S.key+12,.6);});
+$('#iKey').innerHTML=NEN.map((n,i)=>`<option value="${i}">${n} · ${NFA[i]}</option>`).join('');
+$('#iScale').innerHTML=Object.entries(SCALES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('#iProg').innerHTML=Object.keys(PROGS).map(k=>`<option>${k}</option>`).join('');
+$('#iKey').onchange=e=>{S.key=+e.target.value;drawRoll();};$('#iScale').onchange=e=>{S.scale=e.target.value;drawRoll();};$('#iProg').onchange=e=>{S.prog=e.target.value;};
+$('#iOd').onclick=()=>{if(S.oct>0){S.oct--;S.notes.forEach(n=>n.m-=12);drawRoll();}};
+$('#iOu').onclick=()=>{if(S.oct<7){S.oct++;S.notes.forEach(n=>n.m+=12);drawRoll();}};
+$('#iOnly').onclick=()=>{S.only=!S.only;syncSm();drawRoll();};
+$('#iClr').onclick=()=>{S.notes=[];drawRoll();};
+function deg(d,base){const sc=SCALES[S.scale][1],o=Math.floor(d/7),i=((d%7)+7)%7;return base+S.key+12*o+sc[i];}
+function generate(kind){
+  const C=cols(),L=C/4,P=PROGS[S.prog],b=baseM(),out=[];let seed=Date.now()%100000;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  P.forEach((d,j)=>{const s0=j*L,ch=[deg(d,b),deg(d+2,b),deg(d+4,b)];if(S.prog==='لوفای')ch.push(deg(d+6,b));
+    if(kind==='chords')ch.forEach(m=>out.push({m,s:s0,l:L}));
+    else if(kind==='stabs'){for(let q=0;q<L;q+=8)for(const o of [0,3,6])if(q+o<L)ch.forEach(m=>out.push({m,s:s0+q+o,l:2}));}
+    else if(kind==='arp'){const seq=[...ch,...ch.map(m=>m+12)],st=L>=8?2:1;let i=0;for(let q=0;q<L;q+=st,i++){const k=i%(seq.length*2-2),m=k<seq.length?seq[k]:seq[seq.length*2-2-k];out.push({m,s:s0+q,l:st});}}
+    else if(kind==='bass'){const r=deg(d,b);for(const [o,l,up] of [[0,5,0],[6,2,12],[8,5,0],[14,2,12]])for(let q=0;q<L;q+=16)if(q+o<L)out.push({m:r+up,s:s0+q+o,l:Math.min(l,L-q-o)});}
+    else if(kind==='melody'){let cur=deg(d+7,b);for(let q=0;q<L;){const strong=(q%4===0),l=rnd()<.25?4:rnd()<.5?2:1;
+      if(rnd()<(strong?.85:.45)){const pool=strong?[d+7,d+9,d+11]:null;let m;if(pool)m=deg(pool[Math.floor(rnd()*3)],b);else{const st=Math.round((rnd()-.5)*4);let dd=0;for(let z=0;z<40&&deg(dd,b)<cur;z++)dd++;m=deg(dd+st,b);}
+        m=clamp(m,b+7,b+24);out.push({m,s:s0+q,l:Math.min(l,L-q)});cur=m;}q+=l;}}
+  });
+  const fit=m=>{while(m>b+24)m-=12;while(m<b)m+=12;return m;};
+  S.notes=out.map(n=>({...n,m:fit(n.m)}));
+  if(S.only)S.only=S.notes.every(n=>inScale(n.m));syncSm();drawRoll();
+  if(!ipv)ipvStart();
+}
+$('#inst .gen').addEventListener('click',e=>{const b=e.target.closest('[data-gn]');if(b)generate(b.dataset.gn);});
+
+async function renderInst(bars){
+  const sr=ctx.sampleRate,sd=60/PJ.bpm/4,C=cols(),loops=Math.ceil(bars/S.bars),len=loops*C*sd+3,oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr),out=oc.createGain();out.connect(oc.destination);
+  for(let r=0;r<loops;r++)for(const n of S.notes)if(n.s<C&&(r*S.bars+n.s/16)<bars)note(oc,out,S.inst,(r*C+n.s)*sd,n.m,Math.min(n.l,C-n.s)*sd);
+  const b=await oc.startRendering();let pk=0;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]));}
+  if(pk>0){const g=.75/pk;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=g;}}
+  let end=b.length;const d0=b.getChannelData(0);while(end>sr&&Math.abs(d0[end-1])<1e-4)end--;
+  return sliceB(b,0,Math.min(b.length,end+Math.round(sr*.05)));
+}
+$('#iAdd').onclick=async()=>{
+  if(!S.notes.length)return toast('هنوز نتی نذاشتی؛ روی خونه‌ها کلیک کن یا یکی از دکمه‌های «ساخت خودکار» رو بزن.');
+  ensureCtx();const bd=60/PJ.bpm*4,v=$('#iLenSel').value;let bars=v==='song'?Math.ceil(Math.max(0,projEnd()-head)/bd):+v;if(!bars||bars<1)bars=S.bars*4;bars=Math.min(bars,200);
+  const b=$('#iAdd'),old=b.textContent;b.disabled=true;b.textContent='در حال ساخت…';
+  try{const buf=await renderInst(bars);ipvStop(false);pushUndo();const I=INST.find(i=>i.k===S.inst);addTrack(buf,`${I.l} ${fa(PJ.bpm)}`,head);closeInst();toast(`ترک «${I.l}» ساخته شد (${fa(bars)} میزان). برای ساز بعدی دوباره «سازها» رو بزن.`);}
+  catch(e){console.error(e);toast('ساخت ترک ناموفق بود.');}finally{b.disabled=false;b.textContent=old;}
+};
+let ipv=null;
+function imark(s){$$('#iGrid .hc.p').forEach(x=>x.classList.remove('p'));if(ipv&&s>=0){const h=$(`#iGrid [data-hs="${s}"]`);if(h)h.classList.add('p');}}
+function ipvTick(){if(!ipv)return;const C=cols();
+  while(ipv.next<ctx.currentTime+.15){const sd=60/PJ.bpm/4,s=ipv.step%C,tt=ipv.t0+ipv.step*sd;
+    for(const n of S.notes)if(n.s===s)note(ctx,ipv.out,S.inst,tt,n.m,Math.min(n.l,C-n.s)*sd);
+    setTimeout(()=>imark(s),Math.max(0,(tt-ctx.currentTime)*1000));ipv.step++;ipv.next=ipv.t0+ipv.step*sd;}}
+function ipvStart(){ensureCtx();ipvStop(false);const out=ctx.createGain();out.connect(mst.in);let t0=ctx.currentTime+.08,song=false;
+  if($('#iWith').checked&&tracks.length){play(head);t0=live.start;song=true;}
+  ipv={out,t0,next:t0,step:0,song,h0:head};ipv.iv=setInterval(ipvTick,25);ipvTick();$('#iPrev').textContent='توقف پیش‌نمایش';}
+function ipvStop(fromPause){if(!ipv)return;clearInterval(ipv.iv);const w=ipv;ipv=null;$('#iPrev').textContent='پیش‌نمایش';imark(-1);setTimeout(()=>w.out.disconnect(),2500);
+  if(!fromPause&&w.song){if(playing)pause();head=w.h0;draw();updTime();}}
+function ipvToggle(){ipv?ipvStop(false):ipvStart();}
+$('#iPrev').onclick=ipvToggle;
+function openInst(){syncSm();$('#iKey').value=S.key;$('#iScale').value=S.scale;$('#iProg').value=S.prog;drawRoll();$('#inst').classList.remove('hide');
+  const r=$('#iRoll'),first=S.notes.length?Math.max(...S.notes.map(n=>n.m)):baseM()+S.key+12,i=rows().indexOf(first);r.scrollTop=Math.max(0,(i-4)*22);r.scrollLeft=0;$('#iPrev').focus();}
+function closeInst(){ipvStop(false);$('#inst').classList.add('hide');}
+$('#instB').onclick=$('#instB2').onclick=openInst;$('#iX').onclick=closeInst;
+$('#inst').addEventListener('click',e=>{if(e.target.id==='inst')closeInst();});
+$('#drumB2').onclick=()=>$('#drumB').click();
+renderHeads();renderInsp();updTools();layout();setBpm(PJ.bpm);
+window.__mixer={S,PJ,generate,renderInst:b=>renderInst(b),stems:()=>stems(curT(),false),detectBPM,D,loadPreset,renderDrums:b=>renderDrums(b),get tracks(){return tracks},get sel(){return sel},op,seek,setSel,get head(){return head}};
 }
 </script>
 </body>
