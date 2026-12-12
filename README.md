@@ -7,6 +7,7 @@
 | ابزار | توضیح |
 |-------|-------|
 | [قیچی PDF](./pdf-cutter) | جدا کردن صفحه‌های دلخواه از یک PDF و ساخت PDF جدید |
+| [میکسر صدا](./audio-mixer) | ویرایش و میکس چندترکی صدا: برش، بیس و اکولایزر، افکت، ضبط و خروجی MP3/WAV |
 
 ## اصول
 
@@ -15,6 +16,15 @@
 - **ساده.** نه نصب می‌خواهد، نه تنظیمات.
 
 ## استفاده
+
+**آنلاین:** هر ابزار مستقیم از GitHub Pages باز می‌شود.
+
+| ابزار | لینک |
+|-------|------|
+| قیچی PDF | https://bluezeroday.github.io/practical-projects/pdf-cutter/ |
+| میکسر صدا | https://bluezeroday.github.io/practical-projects/audio-mixer/ |
+
+**آفلاین:**
 
 ```bash
 git clone https://github.com/BlueZeroDay/practical-projects.git

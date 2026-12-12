@@ -4,7 +4,10 @@
 
 ## استفاده
 
-فایل `index.html` را در Chrome، Edge یا Firefox باز کن، سپس:
+- **آنلاین:** https://bluezeroday.github.io/practical-projects/pdf-cutter/
+- **آفلاین:** فایل `index.html` را در Chrome، Edge یا Firefox باز کن.
+
+سپس:
 
 1. PDF را بکش و رها کن یا با دکمه‌ی انتخاب فایل باز کن.
 2. صفحه‌ها را با نوشتن بازه یا کلیک روی پیش‌نمایش‌ها انتخاب کن.
