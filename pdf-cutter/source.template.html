@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قیچی PDF</title>
+<meta name="claude:search" content="A Persian, right-to-left tool for cutting pages out of a PDF. You drop in a PDF, see page thumbnails, type a page range like 1-5 or click pages, and download the extracted pages as a new PDF, several PDFs or a ZIP. Works fully offline in the browser with a red and white look. Also known as a PDF splitter or page extractor.">
+<style>
+@font-face{font-family:Vazir;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#62666f,#9a9ea8);--panel:light-dark(#f2f3f5,#1b1d21);--card:light-dark(#ffffff,#23262b);--line:light-dark(#dcdee3,#33363c);--red:light-dark(#e5383b,#ff5a5f);--redink:#fff;--redsoft:light-dark(#fde8e8,#3a1d1f);--ok:light-dark(#1f7a4d,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazir,Tahoma,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fff;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:18px clamp(16px,4vw,48px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo svg{width:34px;height:34px}
+.heromain{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1240px;width:100%;margin:auto;padding:24px clamp(16px,4vw,48px)}
+.hero h1{font-size:clamp(34px,5.4vw,56px);line-height:1.15;margin:0 0 14px;font-weight:850}
+.hero p.lead{font-size:18px;margin:0 0 28px;opacity:.92;max-width:34em}
+.drop{background:#fff;color:#15171c;border-radius:18px;padding:28px;display:grid;gap:14px;justify-items:start;border:3px dashed transparent;transition:border-color .2s,transform .2s}
+body.dragging .drop{border-color:#15171c;transform:scale(1.02)}
+.big{background:#15171c;color:#fff;border:0;border-radius:12px;padding:14px 24px;font-size:18px;font-weight:700;min-height:52px;display:inline-flex;align-items:center;gap:10px}
+.big svg{width:22px;height:22px}
+.drop small{color:#62666f;font-size:14px}
+.art svg{width:100%;height:auto;display:block}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1240px;width:100%;margin:0 auto;padding:22px clamp(16px,4vw,48px) 30px;border-top:1px solid rgba(255,255,255,.3)}
+.facts b{display:block;font-size:17px}
+.facts span{opacity:.85;font-size:14.5px}
+@media(max-width:820px){.heromain{grid-template-columns:1fr}.art{max-width:360px;order:-1}.facts{grid-template-columns:1fr;gap:12px}}
+#boot{font-size:14px;opacity:.85}
+</style>
+<section class="hero" id="hero">
+  <div class="top">
+    <div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="11" cy="29" r="6"/><circle cx="29" cy="29" r="6"/><path d="M15 25 31 5M25 25 9 5"/></svg>قیچی PDF</div>
+  </div>
+  <div class="heromain">
+    <div>
+      <h1>PDF رو بده، بگو از کجا تا کجا؛ تمومه.</h1>
+      <p class="lead">صفحه‌هایی که می‌خوای رو جدا کن و همون لحظه یک PDF تازه بگیر. همه‌چیز داخل مرورگر خودت انجام میشه، بدون آپلود و بدون اینترنت.</p>
+      <div class="drop" id="drop">
+        <button class="big" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>انتخاب فایل PDF</button>
+        <small>یا فایل رو همین‌جا بکش و رها کن · <span id="boot">در حال آماده‌سازی…</span></small>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 400 340">
+        <g fill="#fff">
+          <rect x="70" y="40" width="190" height="250" rx="10" opacity=".35" transform="rotate(-8 165 165)"/>
+          <rect x="100" y="30" width="190" height="250" rx="10"/>
+        </g>
+        <g fill="#f2c4c5"><rect x="125" y="62" width="120" height="12" rx="6"/><rect x="125" y="86" width="140" height="8" rx="4"/><rect x="125" y="104" width="130" height="8" rx="4"/><rect x="125" y="122" width="100" height="8" rx="4"/><rect x="125" y="192" width="140" height="8" rx="4"/><rect x="125" y="210" width="120" height="8" rx="4"/><rect x="125" y="228" width="135" height="8" rx="4"/></g>
+        <path d="M60 160H360" stroke="#15171c" stroke-width="4" stroke-dasharray="14 10" stroke-linecap="round"/>
+        <g transform="translate(300 160) rotate(180)" stroke="#15171c" stroke-width="7" fill="none" stroke-linecap="round">
+          <path d="M0 0 62 -20M0 0 62 20" />
+          <circle cx="78" cy="-26" r="16" fill="#fff"/><circle cx="78" cy="26" r="16" fill="#fff"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="facts">
+    <div><b>فایلت از دستگاهت بیرون نمیره</b><span>هیچ سروری در کار نیست؛ پردازش کامل روی کامپیوتر خودته.</span></div>
+    <div><b>بازه‌ها هرجور که راحتی</b><span>«۱ تا ۵، ۸، ۱۲ تا آخر»، فرد، زوج — یا فقط روی صفحه‌ها کلیک کن.</span></div>
+    <div><b>خروجی دلخواه</b><span>یک PDF، هر بازه یک فایل، هر صفحه جدا، یا حذف صفحه‌ها.</span></div>
+  </div>
+</section>
+
+<style>
+.app{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);padding:20px;position:sticky;top:0;height:100vh;overflow:auto;display:grid;gap:18px;align-content:start;border-inline-end:1px solid var(--line)}
+@media(max-width:880px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border:0}}
+.file{display:flex;gap:12px;align-items:center;background:var(--red);color:#fff;border-radius:14px;padding:12px 14px}
+.file svg{width:30px;height:30px;flex:none}
+.file .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .meta{font-size:13.5px;opacity:.9}
+.file button{margin-inline-start:auto;background:rgba(255,255,255,.18);border:0;border-radius:10px;padding:8px 12px;color:#fff;font-size:14px;min-height:40px;flex:none}
+label.l{font-size:14px;font-weight:700;display:block;margin-bottom:6px}
+.ft{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.ft span{color:var(--mute);font-size:14px}
+input.num,input.txt{width:100%;min-height:50px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-size:20px;font-weight:700}
+input.txt{font-size:17px;font-weight:600}
+input.num:focus,input.txt:focus{border-color:var(--red);outline:0}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.hint code{font-family:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 6px;cursor:pointer}
+.status{font-size:14.5px;font-weight:600;padding:10px 12px;border-radius:10px;background:var(--card)}
+.status.err{background:var(--redsoft);color:var(--red)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:48px;font-size:14px;font-weight:600;text-align:start;line-height:1.35}
+.seg button small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.75}
+.go{width:100%;background:var(--red);color:#fff;border:0;border-radius:14px;min-height:58px;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.go svg{width:24px;height:24px}
+.res{display:grid;gap:8px}
+.res h3{margin:0;font-size:15px}
+.ri{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
+.ri div{flex:1;font-size:13.5px}
+.ri b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+.ri button,.zip{border:0;border-radius:9px;background:var(--ink);color:var(--bg);padding:6px 12px;min-height:40px;font-size:14px;font-weight:700;flex:none}
+.zip{width:100%;min-height:46px;background:var(--ok);color:#fff}
+.keys{font-size:12.5px;color:var(--mute);line-height:1.9}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card)}
+</style>
+<div class="app hide" id="app">
+<aside>
+  <div class="file">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg>
+    <div><div class="nm" id="fname"></div><div class="meta" id="fmeta"></div></div>
+    <button id="another">فایل دیگر</button>
+  </div>
+
+  <div>
+    <label class="l">از صفحه … تا صفحه</label>
+    <div class="ft">
+      <input class="num" id="from" inputmode="numeric" placeholder="۱" aria-label="از صفحه">
+      <span>تا</span>
+      <input class="num" id="to" inputmode="numeric" placeholder="آخر" aria-label="تا صفحه">
+    </div>
+  </div>
+
+  <div>
+    <label class="l" for="range">یا هر ترکیبی که بخوای</label>
+    <input class="txt" id="range" autocomplete="off" spellcheck="false" placeholder="مثلاً ۱ تا ۵، ۸، ۱۲ تا آخر">
+    <div class="hint">نمونه‌ها: <code>۱ تا ۵، ۸</code> <code>۱۰ تا آخر</code> <code>فرد</code> <code>۲۰ تا ۱۰</code> (برعکس) · خط تیره هم قبوله</div>
+  </div>
+
+  <div class="status" id="status">صفحه‌ها رو انتخاب کن.</div>
+
+  <div>
+    <label class="l">خروجی</label>
+    <div class="seg" id="modes">
+      <button data-m="one">همه در یک PDF<small>صفحه‌ها به همین ترتیب</small></button>
+      <button data-m="each">هر بازه یک PDF<small>با ویرگول جدا کن</small></button>
+      <button data-m="single">هر صفحه جدا<small>یک فایل برای هر صفحه</small></button>
+      <button data-m="remove">حذف این صفحه‌ها<small>بقیه نگه داشته میشه</small></button>
+    </div>
+  </div>
+
+  <div>
+    <label class="l" for="oname">نام فایل خروجی</label>
+    <input class="txt" id="oname" autocomplete="off" spellcheck="false" dir="auto">
+  </div>
+
+  <button class="go" id="go"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="11" cy="29" r="6"/><circle cx="29" cy="29" r="6"/><path d="M15 25 31 5M25 25 9 5"/></svg><span id="golbl">برش بده و دانلود کن</span></button>
+
+  <div class="res hide" id="res"></div>
+
+  <div class="keys"><kbd>Enter</kbd> برش · <kbd>Shift</kbd>+کلیک انتخاب پشت‌سرهم · <kbd>Ctrl</kbd>+<kbd>A</kbd> همه · <kbd>Esc</kbd> پاک کردن · دوبار کلیک: نمای بزرگ</div>
+</aside>
+
+<style>
+main{padding:0 0 40px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.bar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px;font-weight:600}
+.bar button:hover{border-color:var(--ink)}
+.zoom{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.zoom input{width:120px;accent-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,150px),1fr));gap:18px;padding:20px}
+.pg{position:relative;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 8px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .12s,border-color .12s}
+.pg:hover{transform:translateY(-2px);border-color:var(--mute)}
+.pg canvas{width:100%;display:block;background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pg .n{text-align:center;font-size:13.5px;font-weight:700;color:var(--mute);padding-top:4px}
+.pg .bd{position:absolute;top:-10px;inset-inline-start:-10px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:var(--red);color:#fff;font-size:13.5px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pg .zm{position:absolute;top:12px;inset-inline-end:12px;width:34px;height:34px;border-radius:9px;border:0;background:rgba(21,23,28,.75);color:#fff;display:none;place-items:center;padding:0}
+.pg .zm svg{width:18px;height:18px}
+.pg:hover .zm{display:grid}
+.pg.on{border-color:var(--red);background:var(--redsoft)}
+.pg.on .bd{display:flex}
+.pg.on .n{color:var(--red)}
+.pg.del canvas{opacity:.3}
+.pg.del::after{content:"";position:absolute;inset:8px 8px 30px;background:linear-gradient(to top right,transparent calc(50% - 2px),var(--red) calc(50% - 2px),var(--red) calc(50% + 2px),transparent calc(50% + 2px));pointer-events:none}
+.pg.dim{opacity:.55}
+</style>
+<main>
+  <div class="bar">
+    <button data-q="all">همه</button>
+    <button data-q="none">هیچ‌کدام</button>
+    <button data-q="inv">برعکس انتخاب</button>
+    <button data-q="odd">فردها</button>
+    <button data-q="even">زوج‌ها</button>
+    <label class="zoom">اندازه<input type="range" id="zoom" min="100" max="320" value="150"></label>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,11,13,.94);z-index:50;display:grid;grid-template-rows:auto 1fr;color:#fff}
+.ovh{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+.ovh b{font-size:18px}
+.ovh button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;min-height:44px;padding:0 16px;font-weight:700}
+.ovh .tg[aria-pressed=true]{background:var(--red)}
+.ovh .x{margin-inline-start:auto}
+.ovb{display:grid;place-items:center;overflow:auto;padding:0 16px 16px}
+.ovb canvas{max-width:100%;background:#fff;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.dz{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--red) 85%,transparent);color:#fff;display:none;place-items:center;font-size:clamp(24px,4vw,40px);font-weight:800;pointer-events:none}
+body.dragging.loaded .dz{display:grid}
+.toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;z-index:70;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
+</style>
+<div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-label="نمای بزرگ صفحه">
+  <div class="ovh">
+    <button id="pv" aria-label="صفحه قبل">قبلی</button>
+    <b id="ovt"></b>
+    <button id="nx" aria-label="صفحه بعد">بعدی</button>
+    <button class="tg" id="ovtg" aria-pressed="false">انتخاب این صفحه</button>
+    <button class="x" id="ovx">بستن (Esc)</button>
+  </div>
+  <div class="ovb"><canvas id="ovc"></canvas></div>
+</div>
+<div class="dz">فایل PDF رو رها کن</div>
+<div class="toast hide" id="toast"></div>
+<input type="file" id="fileIn" accept="application/pdf,.pdf" class="hide">
+
+<script type="text/plain" id="L1">__PDFJS__</script>
+<script type="text/plain" id="L2">__WORKER__</script>
+<script type="text/plain" id="L3">__PDFLIB__</script>
+<script type="text/plain" id="L4">__JSZIP__</script>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const FA='۰۱۲۳۴۵۶۷۸۹', AR='٠١٢٣٤٥٦٧٨٩';
+const fa=v=>String(v).replace(/\d/g,d=>FA[d]);
+const toEn=s=>s.replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>AR.indexOf(d));
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function blobOf(id,type){const s=document.getElementById(id).textContent.trim();const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type});}
+function loadLib(id){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=URL.createObjectURL(blobOf(id,'text/javascript'));sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});}
+
+let ready=false, pending=null;
+const libs=Promise.all([loadLib('L1'),loadLib('L3'),loadLib('L4')]).then(()=>{
+  pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(blobOf('L2','text/javascript'));
+  ready=true; $('#boot').textContent='آماده‌ست';
+  if(pending){const f=pending;pending=null;openFile(f);}
+}).catch(e=>{$('#boot').textContent='خطا در بارگذاری ابزار';console.error(e)});
+
+let bytes=null, doc=null, N=0, base='', docId=0, mode=store.get('qpdf-mode','one'), lastClick=null, outUrls=[];
+
+/* ---------- toast ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3200);}
+
+/* ---------- file loading ---------- */
+$('#pick').onclick=()=>$('#fileIn').click();
+$('#another').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value='';};
+let dc=0;
+addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dc++;document.body.classList.add('dragging');}});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.remove('dragging');}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('dragging');const f=[...e.dataTransfer.files].find(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));if(f)openFile(f);else toast('فقط فایل PDF قبول می‌کنم.');});
+
+function size(b){return b<1024*1024?fa((b/1024).toFixed(0))+' کیلوبایت':fa((b/1048576).toFixed(1))+' مگابایت';}
+
+async function openFile(f){
+  if(!ready){pending=f;$('#boot').textContent='یک لحظه…';return;}
+  const buf=new Uint8Array(await f.arrayBuffer());
+  let d;
+  try{d=await pdfjsLib.getDocument({data:buf.slice(),isEvalSupported:false}).promise;}
+  catch(e){toast(e&&e.name==='PasswordException'?'این PDF رمز داره؛ اول رمزش رو بردار.':'این فایل باز نشد؛ مطمئنی PDF سالمه؟');return;}
+  if(doc)doc.destroy();
+  doc=d;bytes=buf;N=d.numPages;docId++;
+  base=f.name.replace(/\.pdf$/i,'');
+  $('#fname').textContent=f.name;$('#fname').title=f.name;
+  $('#fmeta').textContent=fa(N)+' صفحه · '+size(f.size);
+  $('#oname').value=base;
+  $('#range').value='';$('#from').value='';$('#to').value='';
+  $('#to').placeholder=fa(N);
+  clearResults();
+  $('#hero').classList.add('hide');$('#app').classList.remove('hide');document.body.classList.add('loaded');
+  await buildGrid();
+  sync();
+  scrollTo(0,0);
+  $('#from').focus();
+}
+
+/* ---------- thumbnails ---------- */
+let queue=[],busy=0;
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);queue.push([docId,+e.target.dataset.p]);pump();}},{rootMargin:'800px'});
+async function buildGrid(){
+  io.disconnect();queue=[];
+  const p1=await doc.getPage(1),v=p1.getViewport({scale:1});const ar=v.width/v.height;
+  const g=$('#grid');
+  g.innerHTML=Array.from({length:N},(_,i)=>`<div class="pg" data-p="${i+1}" tabindex="0" role="checkbox" aria-checked="false" aria-label="صفحه ${fa(i+1)}"><span class="bd"></span><button class="zm" tabindex="-1" aria-label="نمای بزرگ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button><canvas style="aspect-ratio:${ar}"></canvas><div class="n">${fa(i+1)}</div></div>`).join('');
+  $$('.pg').forEach(c=>io.observe(c));
+}
+function pump(){while(busy<2&&queue.length){const [id,p]=queue.shift();if(id!==docId)continue;busy++;renderThumb(id,p).catch(()=>{}).finally(()=>{busy--;pump();});}}
+async function renderThumb(id,p){
+  const page=await doc.getPage(p);if(id!==docId)return;
+  const v1=page.getViewport({scale:1});
+  const w=Math.min(520,330*(devicePixelRatio||1));
+  const vp=page.getViewport({scale:w/v1.width});
+  const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+  await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  if(id!==docId)return;
+  const old=$(`.pg[data-p="${p}"] canvas`);if(old)old.replaceWith(cv);
+  page.cleanup();
+}
+$('#zoom').oninput=e=>{$('#grid').style.setProperty('--tw',e.target.value+'px');store.set('qpdf-zoom',e.target.value);};
+$('#zoom').value=store.get('qpdf-zoom','150');$('#grid').style.setProperty('--tw',$('#zoom').value+'px');
+
+/* ---------- parsing ---------- */
+const seq=(a,b)=>{const r=[];if(a<=b)for(let i=a;i<=b;i++)r.push(i);else for(let i=a;i>=b;i--)r.push(i);return r;};
+function parse(text){
+  let t=toEn(text).toLowerCase().replace(/[–—−~_]/g,'-').replace(/\s*تا\s*/g,'-').replace(/(آخر|انتها|end|last)/g,' '+N+' ').replace(/(اول|first)/g,' 1 ').replace(/\s*-\s*/g,'-').trim();
+  const parts=t.split(/[,،;؛\s]+/).filter(Boolean),groups=[];
+  for(const p of parts){
+    if(/^(فرد|فردها|odd)$/.test(p)){groups.push(seq(1,N).filter(i=>i%2));continue;}
+    if(/^(زوج|زوجها|even)$/.test(p)){groups.push(seq(1,N).filter(i=>!(i%2)));continue;}
+    if(/^(همه|all|\*)$/.test(p)){groups.push(seq(1,N));continue;}
+    let m=p.match(/^(\d*)-(\d*)$/);
+    if(m&&(m[1]||m[2])){const a=m[1]?+m[1]:1,b=m[2]?+m[2]:N;
+      for(const x of [a,b])if(x<1||x>N)return{err:`صفحه ${fa(x)} وجود نداره؛ این فایل ${fa(N)} صفحه‌ست.`};
+      groups.push(seq(a,b));continue;}
+    if(/^\d+$/.test(p)){const a=+p;if(a<1||a>N)return{err:`صفحه ${fa(a)} وجود نداره؛ این فایل ${fa(N)} صفحه‌ست.`};groups.push([a]);continue;}
+    return{err:`«${p}» رو نفهمیدم. مثل ۱-۵، ۸ بنویس.`};
+  }
+  return{groups};
+}
+function compress(list,sep='، ',dash=' تا ',f=fa){
+  const s=[...new Set(list)].sort((a,b)=>a-b),out=[];
+  for(let i=0;i<s.length;){let j=i;while(j+1<s.length&&s[j+1]===s[j]+1)j++;out.push(i===j?f(s[i]):f(s[i])+dash+f(s[j]));i=j+1;}
+  return out.join(sep);
+}
+
+/* ---------- sync UI with range ---------- */
+let cur={groups:[]};
+function sync(fromText=true){
+  cur=parse($('#range').value);
+  const st=$('#status');
+  const flat=cur.err?[]:cur.groups.flat();
+  const order=new Map();flat.forEach((p,i)=>{if(!order.has(p))order.set(p,order.size+1);});
+  const del=mode==='remove';
+  $$('.pg').forEach(c=>{const p=+c.dataset.p,on=order.has(p);c.classList.toggle('on',on&&!del);c.classList.toggle('del',on&&del);c.setAttribute('aria-checked',on);c.querySelector('.bd').textContent=on?fa(order.get(p)):'';});
+  if(fromText){const g=cur.groups||[];
+    if(!cur.err&&g.length===1&&g[0].length>1&&g[0][1]===g[0][0]+1&&g[0].every((v,i)=>v===g[0][0]+i)){$('#from').value=fa(g[0][0]);$('#to').value=fa(g[0].at(-1));}
+    else if(!cur.err&&g.length===1&&g[0].length===1){$('#from').value=fa(g[0][0]);$('#to').value=fa(g[0][0]);}
+    else if(document.activeElement!==$('#from')&&document.activeElement!==$('#to')){$('#from').value='';$('#to').value='';}
+  }
+  st.classList.toggle('err',!!cur.err);
+  const uniq=order.size;
+  let msg;
+  if(cur.err)msg=cur.err;
+  else if(!flat.length)msg='هنوز صفحه‌ای انتخاب نشده. بازه رو بنویس یا روی صفحه‌ها کلیک کن.';
+  else if(mode==='one')msg=`${fa(flat.length)} صفحه ← یک فایل PDF`+(flat.length!==uniq?` (بعضی صفحه‌ها تکراری‌ان)`:'');
+  else if(mode==='each')msg=`${fa(cur.groups.length)} بازه ← ${fa(cur.groups.length)} فایل PDF`;
+  else if(mode==='single')msg=`${fa(uniq)} صفحه ← ${fa(uniq)} فایل PDF جدا`;
+  else msg=uniq>=N?'همه‌ی صفحه‌ها حذف میشن؛ حداقل یک صفحه باید بمونه.':`${fa(uniq)} صفحه حذف میشه، ${fa(N-uniq)} صفحه می‌مونه.`;
+  st.textContent=msg;
+  $('#go').disabled=!!cur.err||!flat.length||(mode==='remove'&&uniq>=N);
+  $('#golbl').textContent=mode==='remove'?'حذف کن و دانلود کن':'برش بده و دانلود کن';
+}
+$('#range').addEventListener('input',()=>sync());
+function fromTo(){
+  const a=toEn($('#from').value).trim(),b=toEn($('#to').value).trim();
+  if(!a&&!b){$('#range').value='';}
+  else $('#range').value=fa(a||1)+' تا '+(b?fa(b):'آخر');
+  sync(false);
+}
+$('#from').addEventListener('input',fromTo);$('#to').addEventListener('input',fromTo);
+$$('.hint code').forEach(c=>c.onclick=()=>{$('#range').value=c.textContent;sync();$('#range').focus();});
+
+/* ---------- selection by click ---------- */
+function currentSet(){return new Set(cur.err?[]:cur.groups.flat());}
+function setSel(set){$('#range').value=compress([...set]);sync();}
+function toggle(p,shift){
+  const s=currentSet();
+  if(shift&&lastClick){const want=!s.has(p);for(const i of seq(lastClick,p))want?s.add(i):s.delete(i);}
+  else s.has(p)?s.delete(p):s.add(p);
+  lastClick=p;setSel(s);
+}
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.pg');if(!c)return;const p=+c.dataset.p;if(e.target.closest('.zm')){openView(p);return;}toggle(p,e.shiftKey);});
+$('#grid').addEventListener('dblclick',e=>{const c=e.target.closest('.pg');if(c&&!e.target.closest('.zm')){e.preventDefault();openView(+c.dataset.p);}});
+$('#grid').addEventListener('keydown',e=>{const c=e.target.closest('.pg');if(!c)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(+c.dataset.p,e.shiftKey);}});
+$$('.bar [data-q]').forEach(b=>b.onclick=()=>{
+  const q=b.dataset.q,all=seq(1,N),s=currentSet();
+  setSel(new Set(q==='all'?all:q==='none'?[]:q==='inv'?all.filter(i=>!s.has(i)):q==='odd'?all.filter(i=>i%2):all.filter(i=>!(i%2))));
+});
+
+/* ---------- modes ---------- */
+function setMode(m){mode=m;store.set('qpdf-mode',m);$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(N)sync();}
+$$('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode(mode);
+
+/* ---------- building output ---------- */
+const clean=s=>s.replace(/[\\/:*?"<>|]+/g,'_').trim()||'output';
+function label(pages){const l=compress(pages,'_','-',String);return l.length>40?pages.length+'pages':'p'+l;}
+function clearResults(){outUrls.forEach(u=>URL.revokeObjectURL(u.url));outUrls=[];$('#res').classList.add('hide');$('#res').innerHTML='';}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+
+async function run(){
+  if($('#go').disabled)return;
+  const b=clean(toEn($('#oname').value)||base),groups=cur.groups,flat=groups.flat();
+  let jobs;
+  if(mode==='one')jobs=[{pages:flat,name:`${b}_${label(flat)}.pdf`}];
+  else if(mode==='each')jobs=groups.map(g=>({pages:g,name:`${b}_${label(g)}.pdf`}));
+  else if(mode==='single')jobs=[...new Set(flat)].map(p=>({pages:[p],name:`${b}_p${p}.pdf`}));
+  else{const s=new Set(flat);const keep=seq(1,N).filter(i=>!s.has(i));jobs=[{pages:keep,name:`${b}_without_${label([...s])}.pdf`}];}
+  const go=$('#go'),lbl=$('#golbl'),old=lbl.textContent;go.disabled=true;
+  try{
+    lbl.textContent='در حال برش…';
+    const src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false});
+    clearResults();
+    for(let i=0;i<jobs.length;i++){
+      if(jobs.length>1)lbl.textContent=`در حال ساخت ${fa(i+1)} از ${fa(jobs.length)}…`;
+      const out=await PDFLib.PDFDocument.create();
+      const pages=await out.copyPages(src,jobs[i].pages.map(p=>p-1));
+      pages.forEach(p=>out.addPage(p));
+      const t=src.getTitle();if(t)out.setTitle(t);
+      const data=await out.save();
+      outUrls.push({url:URL.createObjectURL(new Blob([data],{type:'application/pdf'})),name:jobs[i].name,n:jobs[i].pages.length,size:data.length,data});
+      if(i%5===4)await new Promise(r=>setTimeout(r));
+    }
+    showResults();
+    if(outUrls.length===1){download(outUrls[0].url,outUrls[0].name);toast('آماده شد و دانلود شروع شد.');}
+    else toast(`${fa(outUrls.length)} فایل آماده‌ست.`);
+  }catch(e){console.error(e);toast('یه مشکلی پیش اومد: '+(e.message||e));}
+  finally{lbl.textContent=old;sync(false);}
+}
+function showResults(){
+  const r=$('#res');r.classList.remove('hide');
+  r.innerHTML=`<h3>فایل‌های آماده</h3>`+(outUrls.length>1?`<button class="zip" id="zipb">دانلود همه به‌صورت ZIP</button>`:'')+outUrls.map((o,i)=>`<div class="ri"><div><b></b>${fa(o.n)} صفحه · ${size(o.size)}</div><button data-i="${i}">دانلود</button></div>`).join('');
+  $$('.ri b').forEach((el,i)=>{el.textContent=outUrls[i].name;el.title=outUrls[i].name;});
+  $$('.ri button').forEach(btn=>btn.onclick=()=>{const o=outUrls[+btn.dataset.i];download(o.url,o.name);});
+  const z=$('#zipb');if(z)z.onclick=async()=>{z.disabled=true;z.textContent='در حال ساخت ZIP…';const zip=new JSZip();outUrls.forEach(o=>zip.file(o.name,o.data));const blob=await zip.generateAsync({type:'blob'});const u=URL.createObjectURL(blob);download(u,clean(toEn($('#oname').value)||base)+'_split.zip');setTimeout(()=>URL.revokeObjectURL(u),60000);z.disabled=false;z.textContent='دانلود همه به‌صورت ZIP';};
+}
+$('#go').onclick=run;
+$('#range').addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+$('#from').addEventListener('keydown',e=>{if(e.key==='Enter')$('#to').focus();});
+$('#to').addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+$('#oname').addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+
+/* ---------- big view ---------- */
+let vp=0,vtok=0;
+async function openView(p){
+  vp=p;$('#ov').classList.remove('hide');$('#ovt').textContent=`صفحه ${fa(p)} از ${fa(N)}`;
+  const on=currentSet().has(p);$('#ovtg').setAttribute('aria-pressed',on);$('#ovtg').textContent=on?'انتخاب شده ✓':'انتخاب این صفحه';
+  const tok=++vtok,page=await doc.getPage(p);if(tok!==vtok)return;
+  const v1=page.getViewport({scale:1}),dpr=devicePixelRatio||1;
+  const sc=Math.min((innerWidth-32)/v1.width,(innerHeight-90)/v1.height);
+  const v=page.getViewport({scale:sc*dpr});const cv=document.createElement('canvas');cv.id='ovc';cv.width=v.width;cv.height=v.height;cv.style.width=v.width/dpr+'px';
+  await page.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(tok!==vtok)return;
+  $('#ovc').replaceWith(cv);
+}
+const closeView=()=>{$('#ov').classList.add('hide');const c=$(`.pg[data-p="${vp}"]`);if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'});}};
+$('#ovx').onclick=closeView;
+$('#pv').onclick=()=>vp>1&&openView(vp-1);
+$('#nx').onclick=()=>vp<N&&openView(vp+1);
+$('#ovtg').onclick=()=>{toggle(vp,false);openView(vp);};
+$('#ov').addEventListener('click',e=>{if(e.target.classList.contains('ovb'))closeView();});
+
+addEventListener('keydown',e=>{
+  const inField=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if(!$('#ov').classList.contains('hide')){
+    if(e.key==='Escape')closeView();
+    else if(e.key==='ArrowLeft'&&vp<N)openView(vp+1);
+    else if(e.key==='ArrowRight'&&vp>1)openView(vp-1);
+    else if(e.key===' '){e.preventDefault();$('#ovtg').click();}
+    return;
+  }
+  if(!N||inField)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();setSel(new Set(seq(1,N)));}
+  else if(e.key==='Escape'){setSel(new Set());}
+});
+}
+</script>
+</body>
+</html>
