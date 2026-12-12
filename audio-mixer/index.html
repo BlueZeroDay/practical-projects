@@ -38,6 +38,8 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px
   <button class="hb" id="addB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>افزودن صدا</button>
   <button class="hb" id="recB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke-linecap="round"/></svg><span>ضبط</span></button>
   <button class="hb" id="demoB">نمونه‌ی آماده</button>
+  <button class="hb" id="drumB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="4.5" height="4.5" rx="1"/><rect x="10" y="3" width="4.5" height="4.5" rx="1"/><rect x="17" y="3" width="4" height="4.5" rx="1"/><rect x="3" y="10" width="4.5" height="4.5" rx="1"/><rect x="10" y="10" width="4.5" height="4.5" rx="1"/><rect x="17" y="10" width="4" height="4.5" rx="1"/><path d="M4 19h16"/></svg>درام‌ساز</button>
+  <label class="hb" id="autoL" title="هر آهنگی که اضافه می‌کنی خودکار به درام، بیس، ووکال و سازها تقسیم میشه"><input type="checkbox" class="sw" id="autoSep"><span>جداسازی خودکار</span></label>
   <button class="hb acc" id="expB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>خروجی گرفتن</button>
 </header>
 
@@ -78,7 +80,7 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px
 <div class="tools" id="tools">
   <div class="grp"><span>ویرایش</span><button data-op="cut" title="Ctrl+X">برش</button><button data-op="copy" title="Ctrl+C">کپی</button><button data-op="paste" title="Ctrl+V — در محل نشانگر">چسباندن</button><button data-op="del" title="Delete">حذف</button><button data-op="crop" title="فقط بخش انتخاب‌شده بماند">فقط انتخاب</button><button data-op="split" title="S — ترک را در نشانگر دو تکه کن">دو تکه کن</button></div>
   <div class="grp"><span>صدا</span><button data-op="fadein">فید ورود</button><button data-op="fadeout">فید خروج</button><button data-op="louder" title="+۳ دسی‌بل">بلندتر</button><button data-op="quieter" title="−۳ دسی‌بل">آرام‌تر</button><button data-op="norm" title="بلندترین نقطه را به حداکثر مجاز برسان">یکسان‌سازی</button><button data-op="silence">سکوت</button><button data-op="reverse">برعکس</button><button data-op="trim" title="سکوت ابتدا و انتهای ترک را ببُر">حذف سکوت دو سر</button></div>
-  <div class="grp"><span>ترک</span><button data-op="dup" title="Ctrl+D">تکثیر</button><button data-op="undo" title="Ctrl+Z">واگرد</button><button data-op="redo" title="Ctrl+Y">ازنو</button></div>
+  <div class="grp"><span>ترک</span><button data-op="stems" title="آهنگ رو به درام، بیس، ووکال و سازها تقسیم می‌کنه">جداسازی آهنگ</button><button data-op="dup" title="Ctrl+D">تکثیر</button><button data-op="undo" title="Ctrl+Z">واگرد</button><button data-op="redo" title="Ctrl+Y">ازنو</button></div>
 </div>
 
 <style>
@@ -190,6 +192,41 @@ kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;bor
     <div class="mrow"><button class="hb acc" id="eGo">ساخت و دانلود</button><button class="hb" id="eX">بستن</button></div>
   </div>
 </div>
+<style>
+.mb input[type=number],.mb select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:15px}
+.dm{width:min(780px,100%);max-height:94vh;overflow:auto}
+.dm .scroll{overflow-x:auto;padding-bottom:4px;direction:ltr}
+#dGrid{direction:ltr;display:grid;gap:5px;min-width:600px}
+.dr{display:grid;grid-template-columns:88px repeat(16,minmax(0,1fr));gap:3px;align-items:stretch}
+.dl{direction:rtl;border:1px solid var(--line);background:var(--p2);border-radius:8px;font-size:13px;font-weight:700;min-height:38px;padding:0 6px}
+.dl:hover{border-color:var(--red)}
+.c{display:block;min-height:38px;border-radius:5px;background:var(--p3);cursor:pointer}
+.c.q{background:#343a42}
+.c.v1{background:#b8383b}
+.c.v2{background:var(--red);box-shadow:inset 0 0 0 2px #ffc2c3}
+.c.p{outline:2px solid #fff;outline-offset:-2px}
+.dctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;align-items:end}
+.bp{display:flex;gap:6px}
+.bp .hb{min-height:44px;font-size:13px;padding:0 10px;flex:none}
+.dnote{font-size:12.5px;color:var(--mute);margin:0}
+#busy{z-index:80}
+</style>
+<div class="modal hide" id="busy" role="alertdialog" aria-modal="true"><div class="mb"><h2 id="busyT">در حال پردازش…</h2><p class="dnote" id="busyP">بسته به طول آهنگ چند ثانیه تا نیم دقیقه طول می‌کشه. تب رو نبند.</p><div class="pr"><i id="busyI"></i></div><button class="hb" id="busyX">لغو</button></div></div>
+<div class="modal hide" id="drum" role="dialog" aria-modal="true" aria-labelledby="drT">
+  <div class="mb dm">
+    <h2 id="drT">درام‌ساز</h2>
+    <div class="chips" id="dPre"></div>
+    <div class="scroll"><div id="dGrid"></div></div>
+    <p class="dnote">روی خونه‌ها کلیک کن: یک بار = ضربه، دو بار = ضربه‌ی قوی، سه بار = خاموش. روی اسم هر ساز کلیک کنی صداش رو می‌شنوی.</p>
+    <div class="dctl">
+      <div><label for="dBpm">سرعت آهنگ (BPM)</label><div class="bp"><input type="number" id="dBpm" min="50" max="220" step="1"><button class="hb" id="dDet" title="سرعت ترک انتخاب‌شده رو تقریبی حدس می‌زنه">تشخیص از ترک</button></div></div>
+      <div class="sl" style="margin:0"><label for="dSw">سوینگ (ضربه‌ها شل‌تر میشن)</label><b id="dSwL"></b><input type="range" id="dSw" min="0" max="60" step="1" value="0"></div>
+      <div><label for="dLen">طول ترک درام</label><select id="dLen"><option value="song">به اندازه‌ی آهنگ (از نشانگر قرمز)</option><option value="4">۴ میزان</option><option value="8">۸ میزان</option><option value="16">۱۶ میزان</option><option value="32">۳۲ میزان</option></select></div>
+    </div>
+    <div class="tg"><span>پخش همراه آهنگ<small>پیش‌نمایش با ترک‌های دیگه هم‌زمان شروع میشه</small></span><input type="checkbox" class="sw" id="dWith" checked></div>
+    <div class="mrow"><button class="hb" id="dPrev">پیش‌نمایش</button><button class="hb acc" id="dAdd">ساخت ترک درام</button><button class="hb" id="dX">بستن</button></div>
+  </div>
+</div>
 <div class="toast hide" id="toast"></div>
 <input type="file" id="fileIn" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.webm,.mp4" multiple class="hide">
 
@@ -281,7 +318,7 @@ function play(from=head){
   if(!playing)lastFrom=from;playing=true;updPlay();requestAnimationFrame(tick);
 }
 function stopSrc(){if(!live)return;const o=live;live=null;o.srcs.forEach(s=>{try{s.stop()}catch(e){}});setTimeout(()=>Object.values(o.chains).forEach(n=>Object.values(n).forEach(x=>x.disconnect())),500);}
-function pause(){if(!playing)return;head=pos();playing=false;stopSrc();updPlay();draw();updTime();}
+function pause(){pvStop(true);if(!playing)return;head=pos();playing=false;stopSrc();updPlay();draw();updTime();}
 function stop(){const was=playing;pause();if(was)head=lastFrom;else head=0;draw();updTime();}
 function toggle(){playing?pause():play(head);}
 function restart(){if(playing)play(pos());}
@@ -474,6 +511,7 @@ const NEED_SEL=['cut','copy','del','crop','silence'];
 function op(name){
   if(name==='undo')return undo();if(name==='redo')return redo();
   const t=curT(),hasSel=sel&&t&&sel.id===t.id;
+  if(name==='stems')return stems(t,false);
   if(name==='paste')return paste();
   if(!t)return toast('اول یک ترک اضافه یا انتخاب کن.');
   if(NEED_SEL.includes(name)&&!hasSel)return toast('اول با کشیدن ماوس روی موج صدا یک بخش رو انتخاب کن.');
@@ -524,7 +562,9 @@ function addTrack(buf,name,offset=0,extra={}){
 async function addFiles(files){
   ensureCtx();files=[...files];if(!files.length)return;
   let ok=0;
-  for(const f of files){toast(`در حال خوندن «${f.name}»…`);try{const b=await ctx.decodeAudioData(await f.arrayBuffer());if(!ok)pushUndo();addTrack(b,f.name.replace(/\.[^.]+$/,''),0);ok++;}catch(e){toast(`«${f.name}» قابل خوندن نیست.`);}}
+  for(const f of files){toast(`در حال خوندن «${f.name}»…`);let b;try{b=await ctx.decodeAudioData(await f.arrayBuffer());}catch(e){toast(`«${f.name}» قابل خوندن نیست.`);continue;}
+    if(!ok)pushUndo();const nm=f.name.replace(/\.[^.]+$/,''),tr=addTrack(b,nm,0);ok++;
+    if($('#autoSep').checked)await stems(tr,true);}
   if(ok)toast(ok>1?`${fa(ok)} ترک اضافه شد.`:'ترک اضافه شد. برای انتخاب روی موج صدا بکش.');
 }
 $('#addB').onclick=$('#addB2').onclick=()=>$('#fileIn').click();
@@ -618,8 +658,11 @@ $('#eGo').onclick=async()=>{
 };
 
 /* ---------- keyboard ---------- */
+const c0=e=>e.code;
 addEventListener('keydown',e=>{
   const tg=e.target,typing=(tg.tagName==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox')||tg.tagName==='TEXTAREA';
+  if(!$('#busy').classList.contains('hide'))return;
+  if(!$('#drum').classList.contains('hide')){if(e.key==='Escape')closeDrum();else if(c0(e)==='Space'&&!typing&&tg.tagName!=='BUTTON'){e.preventDefault();pvToggle();}return;}
   if(!$('#exp').classList.contains('hide')){if(e.key==='Escape')$('#exp').classList.add('hide');return;}
   if(typing)return;
   const k=e.key.toLowerCase(),m=e.ctrlKey||e.metaKey,c=e.code;
@@ -646,8 +689,193 @@ addEventListener('keydown',e=>{
   else if(k==='arrowup'||k==='arrowdown'){const i=tracks.findIndex(t=>t.id===cur)+(k==='arrowup'?-1:1);if(tracks[i]){e.preventDefault();selectTrack(tracks[i].id);}}
 });
 
+
+/* ================= stem separation (DSP, in a worker) ================= */
+function stemWorker(){
+  const N=2048,H=1024,B=1025,win=new Float32Array(N),rev=new Uint16Array(N),cs=new Float32Array(N/2),sn=new Float32Array(N/2);
+  for(let i=0;i<N;i++)win[i]=Math.sin(Math.PI*(i+.5)/N);
+  for(let i=0;i<N;i++){let r=0,x=i;for(let b=0;b<11;b++){r=(r<<1)|(x&1);x>>=1;}rev[i]=r;}
+  for(let i=0;i<N/2;i++){cs[i]=Math.cos(2*Math.PI*i/N);sn[i]=-Math.sin(2*Math.PI*i/N);}
+  function fft(re,im,inv){
+    for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+    for(let len=2;len<=N;len<<=1){const half=len>>1,step=N/len;
+      for(let i=0;i<N;i+=len)for(let j=0,k=0;j<half;j++,k+=step){
+        const wr=cs[k],wi=inv?-sn[k]:sn[k],a=i+j,b=a+half,xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;
+        re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;}}
+  }
+  function medfilt(x,n,w,y){
+    const h=w>>1,s=new Float32Array(w);let cnt=0;const cl=i=>x[i<0?0:i>=n?n-1:i];
+    const ins=v=>{let lo=0,hi=cnt;while(lo<hi){const m=(lo+hi)>>1;if(s[m]<v)lo=m+1;else hi=m;}for(let j=cnt;j>lo;j--)s[j]=s[j-1];s[lo]=v;cnt++;};
+    const rem=v=>{let lo=0,hi=cnt;while(lo<hi){const m=(lo+hi)>>1;if(s[m]<v)lo=m+1;else hi=m;}for(let j=lo;j<cnt-1;j++)s[j]=s[j+1];cnt--;};
+    for(let j=-h;j<=h;j++)ins(cl(j));y[0]=s[h];
+    for(let i=1;i<n;i++){rem(cl(i-1-h));ins(cl(i+h));y[i]=s[h];}
+  }
+  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+  function proc(L,R,ps,pe,sr){
+    const n=pe-ps,F=Math.ceil(n/H)+1,Zr=new Float32Array(F*N),Zi=new Float32Array(F*N),G=new Float32Array(F*B),C=new Float32Array(F*B),re=new Float32Array(N),im=new Float32Array(N);
+    for(let f=0;f<F;f++){
+      const st=ps+(f-1)*H;
+      for(let i=0;i<N;i++){const p=st+i;let l=0,r=0;if(p>=ps&&p<pe){l=L[p];r=R[p];}re[i]=l*win[i];im[i]=r*win[i];}
+      fft(re,im,false);Zr.set(re,f*N);Zi.set(im,f*N);
+      for(let k=0;k<B;k++){const j=(N-k)&(N-1),ar=re[k],ai=im[k],br=re[j],bi=im[j],lr=(ar+br)*.5,li=(ai-bi)*.5,rr=(ai+bi)*.5,ri=(br-ar)*.5,ml=Math.hypot(lr,li),mr=Math.hypot(rr,ri),mx=Math.max(ml,mr);
+        G[f*B+k]=Math.hypot(lr+rr,li+ri)*.5;C[f*B+k]=mx>1e-7?Math.min(ml,mr)/mx:0;}
+    }
+    const col=new Float32Array(F),co=new Float32Array(F),row=new Float32Array(B),ro=new Float32Array(B),M=new Float32Array(F*B);
+    for(let k=0;k<B;k++){for(let f=0;f<F;f++)col[f]=G[f*B+k];medfilt(col,F,21,co);for(let f=0;f<F;f++)M[f*B+k]=co[f];}
+    for(let f=0;f<F;f++){row.set(G.subarray(f*B,f*B+B));medfilt(row,B,17,ro);for(let k=0;k<B;k++){const P=ro[k],Hh=M[f*B+k],p2=P*P,h2=Hh*Hh;let m=p2/(p2+h2+1e-12);M[f*B+k]=m*m*(3-2*m);}}
+    const out={d:[new Float32Array(n),new Float32Array(n)],b:[new Float32Array(n),new Float32Array(n)],v:[new Float32Array(n),new Float32Array(n)]};
+    const md=new Float32Array(B),mb=new Float32Array(B),mv=new Float32Array(B),lo=new Float32Array(B),vb=new Float32Array(B);
+    for(let k=0;k<B;k++){const hz=k*sr/N;lo[k]=1-ss(110,220,hz);vb[k]=ss(150,300,hz)*(1-ss(9000,12000,hz));}
+    for(let f=0;f<F;f++){
+      for(let k=0;k<B;k++){const mp=M[f*B+k],cm=ss(.5,.9,C[f*B+k]);md[k]=mp;mb[k]=(1-mp)*lo[k];mv[k]=(1-mp)*(1-lo[k])*cm*vb[k];}
+      for(const [key,mk] of [['d',md],['b',mb],['v',mv]]){
+        for(let k=0;k<N;k++){const kk=k<=N/2?k:N-k;re[k]=Zr[f*N+k]*mk[kk];im[k]=Zi[f*N+k]*mk[kk];}
+        fft(re,im,true);const oL=out[key][0],oR=out[key][1],base=(f-1)*H;
+        for(let i=0;i<N;i++){const p=base+i;if(p>=0&&p<n){const w=win[i]/N;oL[p]+=re[i]*w;oR[p]+=im[i]*w;}}
+      }
+    }
+    return out;
+  }
+  self.onmessage=e=>{
+    const {L,R,sr}=e.data,len=L.length,core=sr*15|0,Mg=sr*1.2|0,xf=1024,nC=Math.ceil(len/core);
+    const O={};for(const k of 'dbvo')O[k]=[new Float32Array(len),new Float32Array(len)];
+    for(let c=0;c<nC;c++){
+      const s=c*core,e2=Math.min(len,s+core),ps=Math.max(0,s-Mg),pe=Math.min(len,e2+Mg),o=proc(L,R,ps,pe,sr),a0=Math.max(0,s-xf),a1=Math.min(len,e2+xf);
+      for(let i=a0;i<a1;i++){
+        let w=1;if(s>0)w*=Math.min(1,Math.max(0,(i-(s-xf/2))/xf));if(e2<len)w*=Math.min(1,Math.max(0,((e2+xf/2)-i)/xf));
+        if(w<=0)continue;const q=i-ps;
+        for(const k of 'dbv')for(let ch=0;ch<2;ch++)O[k][ch][i]+=o[k][ch][q]*w;
+      }
+      self.postMessage({p:(c+1)/nC});
+    }
+    for(let i=0;i<len;i++){O.o[0][i]=L[i]-O.d[0][i]-O.b[0][i]-O.v[0][i];O.o[1][i]=R[i]-O.d[1][i]-O.b[1][i]-O.v[1][i];}
+    const tr=[];for(const k of 'dbvo')tr.push(O[k][0].buffer,O[k][1].buffer);
+    self.postMessage({done:true,O},tr);
+  };
+}
+let sepCancel=null;
+function busy(on,title,pct,note){const m=$('#busy');m.classList.toggle('hide',!on);if(on){$('#busyT').textContent=title||'در حال پردازش…';$('#busyI').style.width=Math.round((pct||0)*100)+'%';if(note)$('#busyP').textContent=note;}}
+$('#busyX').onclick=()=>sepCancel&&sepCancel();
+function stems(t,quiet){
+  return new Promise(res=>{
+    if(!t){toast('اول یک ترک اضافه یا انتخاب کن.');return res();}
+    if(playing)pause();
+    const b=t.buf,len=b.length,sr=b.sampleRate,L=b.getChannelData(0).slice(),R=(b.numberOfChannels>1?b.getChannelData(1):b.getChannelData(0)).slice();
+    busy(true,`در حال جدا کردن «${t.name}»…`,0,'درام، بیس، ووکال و سازها جدا میشن. بسته به طول آهنگ چند ثانیه تا نیم دقیقه طول می‌کشه. تب رو نبند.');
+    const w=new Worker(URL.createObjectURL(new Blob([`(${stemWorker.toString()})()`],{type:'text/javascript'})));
+    const end=()=>{busy(false);w.terminate();sepCancel=null;};
+    sepCancel=()=>{end();toast('جداسازی لغو شد.');res();};
+    w.onmessage=e=>{
+      const m=e.data;if(m.p!==undefined){busy(true,null,m.p);return;}
+      end();if(!quiet)pushUndo();
+      const mk=a=>{const o=nb(2,len,sr);o.copyToChannel(a[0],0);o.copyToChannel(a[1],1);return o;};
+      const defs=[['درام','d'],['بیس','b'],['صدای خواننده','v'],['سازها','o']],i=tracks.indexOf(t);
+      if(i<0)return res();
+      const nt=defs.map(([n,k])=>({id:nid++,name:n,buf:mk(m.O[k]),offset:t.offset,vol:t.vol,pan:t.pan,mute:t.mute,solo:false,color:'',fx:{...DEF,speed:t.fx.speed}}));
+      nt.forEach((x,j)=>x.color=COLORS[j%COLORS.length]);
+      tracks.splice(i,1,...nt);cur=nt[0].id;sel=null;afterChange();
+      toast('آهنگ به چهار ترک جدا شد: درام، بیس، صدای خواننده و سازها. با M و S و اسلایدرها مانور بده.');res();
+    };
+    w.onerror=()=>{end();toast('جداسازی ناموفق بود.');res();};
+    w.postMessage({L,R,sr},[L.buffer,R.buffer]);
+  });
+}
+try{$('#autoSep').checked=localStorage.getItem('mx-autosep')!=='0';}catch(e){$('#autoSep').checked=true;}
+$('#autoSep').onchange=e=>{try{localStorage.setItem('mx-autosep',e.target.checked?'1':'0');}catch(_){}};
+
+/* ================= BPM detection ================= */
+function detectBPM(b){
+  const sr=b.sampleRate,d0=b.getChannelData(0),d1=b.numberOfChannels>1?b.getChannelData(1):d0,hop=512,n=Math.floor(Math.min(b.length,sr*90)/hop);
+  if(n<64)return null;
+  const e=new Float32Array(n),o=new Float32Array(n);
+  for(let f=0;f<n;f++){let s=0,lp=0;for(let i=f*hop;i<(f+1)*hop;i++){const v=(d0[i]+d1[i])*.5;lp+=.12*(v-lp);s+=lp*lp;}e[f]=Math.sqrt(s/hop);}
+  for(let f=1;f<n;f++)o[f]=Math.max(0,Math.log(1e-4+e[f])-Math.log(1e-4+e[f-1]));
+  const fps=sr/hop;let best=0,bb=0;
+  for(let bpm=65;bpm<=190;bpm+=.5){const L=fps*60/bpm;let sc=0,c=0;
+    for(let f=0;f+2*L<n;f++){const a=o[f],l1=Math.round(f+L),l2=Math.round(f+2*L);sc+=a*(o[l1]+.5*o[l2]);c++;}
+    sc=sc/Math.max(1,c)*Math.exp(-Math.pow(Math.log(bpm/115),2)/(2*.45*.45));if(sc>best){best=sc;bb=bpm;}}
+  return bb?Math.round(bb):null;
+}
+
+/* ================= drum machine ================= */
+const DK=[['kick','کیک'],['snare','اسنیر'],['clap','کلپ'],['hat','هایهت'],['ohat','هایهت باز'],['tom','تام']];
+const DP={
+ 'هیپ‌هاپ':{bpm:90,sw:18,p:{kick:'X.....x..x.x....',snare:'....X.......X...',hat:'x.x.x.x.x.x.x.x.',ohat:'..............x.'}},
+ 'تراپ':{bpm:140,sw:0,p:{kick:'X.......x..x....',snare:'........X.......',clap:'........x.......',hat:'xxxxxxxxxxxxxxxx',ohat:'......x.......x.'}},
+ 'هوس':{bpm:124,sw:0,p:{kick:'X...X...X...X...',clap:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',ohat:'..x...x...x...x.'}},
+ 'راک':{bpm:112,sw:0,p:{kick:'X.......x.x.....',snare:'....X.......X...',hat:'x.x.x.x.x.x.x.x.'}},
+ 'دمبو':{bpm:96,sw:0,p:{kick:'X...X...X...X...',snare:'...x..x....x..x.',hat:'x.x.x.x.x.x.x.x.'}},
+ 'لوفای':{bpm:78,sw:30,p:{kick:'X.....x..x......',snare:'....x.......x...',hat:'x.x.xxx.x.x.xxx.',tom:'.............x..'}},
+ 'خالی':{bpm:100,sw:0,p:{}},
+};
+const D={bpm:90,sw:0,g:{}};
+function loadPreset(k){const P=DP[k];D.bpm=P.bpm;D.sw=P.sw;for(const [id] of DK){const s=P.p[id]||'';D.g[id]=Array.from({length:16},(_,i)=>s[i]==='X'?2:s[i]==='x'?1:0);}$('#dBpm').value=D.bpm;$('#dSw').value=D.sw;dSwL();drawGrid();}
+const dSwL=()=>{$('#dSwL').textContent=fa(D.sw)+'٪';};
+function drawGrid(){$('#dGrid').innerHTML=DK.map(([id,l])=>`<div class="dr"><button class="dl" data-snd="${id}">${l}</button>${D.g[id].map((v,i)=>`<i class="c v${v}${i%4===0?' q':''}" data-id="${id}" data-i="${i}"></i>`).join('')}</div>`).join('');}
+$('#dPre').innerHTML=Object.keys(DP).map(k=>`<button data-p="${k}">${k}</button>`).join('');
+$('#dPre').addEventListener('click',e=>{const k=e.target.dataset.p;if(k)loadPreset(k);});
+$('#dGrid').addEventListener('click',e=>{
+  const c=e.target.closest('.c');
+  if(c){const id=c.dataset.id,i=+c.dataset.i,v=(D.g[id][i]+1)%3;D.g[id][i]=v;c.className=`c v${v}${i%4===0?' q':''}`;if(v&&!pv){ensureCtx();const o=ctx.createGain();o.connect(mst.in);drumHit(ctx,o,id,ctx.currentTime+.01,v===2?1.3:1);}return;}
+  const s=e.target.closest('[data-snd]');if(s){ensureCtx();const o=ctx.createGain();o.connect(mst.in);drumHit(ctx,o,s.dataset.snd,ctx.currentTime+.01,1.15);}
+});
+$('#dBpm').oninput=e=>{const v=+e.target.value;if(v>=40&&v<=260)D.bpm=v;};
+$('#dSw').oninput=e=>{D.sw=+e.target.value;dSwL();};
+$('#dDet').onclick=()=>{const t=tracks.find(x=>x.name==='درام')||curT();if(!t)return toast('اول یک ترک اضافه یا انتخاب کن.');const v=detectBPM(t.buf);if(!v)return toast('تشخیص ممکن نشد؛ ترک خیلی کوتاهه.');D.bpm=v;$('#dBpm').value=v;toast(`سرعت تقریبی «${t.name}»: ${fa(v)} BPM. اگه درست نبود، دستی اصلاحش کن.`);};
+
+const NC=new WeakMap(),noiseOf=c=>{let n=NC.get(c);if(!n){n=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NC.set(c,n);}return n;};
+function drumHit(c,dest,id,t,v){
+  const env=(node,ts,a,pk,dec)=>{const g=c.createGain();g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(pk*v,ts+a);g.gain.exponentialRampToValueAtTime(.001,ts+a+dec);node.connect(g);g.connect(dest);};
+  const nz=(type,f,ts,dur)=>{const s=c.createBufferSource();s.buffer=noiseOf(c);const fl=bq(c,type,f);s.connect(fl);s.start(ts,Math.random()*.4);s.stop(ts+dur);return fl;};
+  const osc=(type,f0,f1,ts,fd,dur)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,ts);o.frequency.exponentialRampToValueAtTime(f1,ts+fd);o.start(ts);o.stop(ts+dur);return o;};
+  if(id==='kick'){env(osc('sine',165,44,t,.13,.55),t,.002,.95,.42);}
+  else if(id==='snare'){env(nz('highpass',1600,t,.3),t,.002,.5,.17);env(osc('triangle',190,150,t,.08,.2),t,.002,.3,.09);}
+  else if(id==='clap'){for(const o of [0,.012,.024]){const f=nz('bandpass',1500,t+o,.3);f.Q.value=.9;env(f,t+o,.001,.5,o===.024?.16:.02);}}
+  else if(id==='hat')env(nz('highpass',7500,t,.12),t,.001,.22,.045);
+  else if(id==='ohat')env(nz('highpass',7000,t,.5),t,.001,.2,.28);
+  else if(id==='tom')env(osc('sine',210,95,t,.18,.5),t,.002,.7,.32);
+}
+const stepT=(i,st,sd)=>st+i*sd+((i%2)?D.sw/100*sd*.6:0);
+async function renderDrums(bars){
+  const sr=ctx.sampleRate,sd=60/D.bpm/4,len=bars*16*sd+.7,oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr),out=oc.createGain();out.gain.value=.9;out.connect(oc.destination);
+  for(let s=0;s<bars*16;s++){const i=s%16,tt=stepT(s,0,sd);for(const [id] of DK){const v=D.g[id][i];if(v)drumHit(oc,out,id,tt,v===2?1.3:1);}}
+  return oc.startRendering();
+}
+$('#dAdd').onclick=async()=>{
+  if(!DK.some(([id])=>D.g[id].some(Boolean)))return toast('هیچ ضربه‌ای نذاشتی؛ روی خونه‌ها کلیک کن یا یک حالت آماده بزن.');
+  ensureCtx();const bd=60/D.bpm*4,sel_=$('#dLen').value;
+  let bars=sel_==='song'?Math.ceil(Math.max(0,projEnd()-head)/bd):+sel_;if(!bars||bars<1)bars=8;if(bars>200)bars=200;
+  const b=$('#dAdd'),old=b.textContent;b.disabled=true;b.textContent='در حال ساخت…';
+  try{const buf=await renderDrums(bars);pvStop(false);pushUndo();addTrack(buf,`درام‌ساز ${fa(D.bpm)}`,head,{color:COLORS[0]});closeDrum();toast(`ترک درام ساخته شد (${fa(bars)} میزان از جایی که نشانگر قرمز بود). با کشیدن نوار رنگی بالاش می‌تونی جابه‌جاش کنی.`);}
+  catch(e){console.error(e);toast('ساخت درام ناموفق بود.');}
+  finally{b.disabled=false;b.textContent=old;}
+};
+let pv=null;
+function mark(i){$$('#dGrid .c.p').forEach(x=>x.classList.remove('p'));if(pv)$$(`#dGrid .c[data-i="${i}"]`).forEach(x=>x.classList.add('p'));}
+function pvTick(){
+  if(!pv)return;const c=ctx;
+  while(pv.next<c.currentTime+.15){const sd=60/D.bpm/4,i=pv.step%16,tt=stepT(pv.step,pv.t0,sd);
+    for(const [id] of DK){const v=D.g[id][i];if(v)drumHit(c,pv.out,id,tt,v===2?1.3:1);}
+    setTimeout(()=>mark(i),Math.max(0,(tt-c.currentTime)*1000));pv.step++;pv.next=stepT(pv.step,pv.t0,sd);}
+}
+function pvStart(){
+  ensureCtx();pvStop(false);const out=ctx.createGain();out.connect(mst.in);let t0=ctx.currentTime+.08,song=false;
+  if($('#dWith').checked&&tracks.length){play(head);t0=live.start;song=true;}
+  pv={out,t0,next:t0,step:0,song,h0:head};pv.iv=setInterval(pvTick,25);pvTick();$('#dPrev').textContent='توقف پیش‌نمایش';
+}
+function pvStop(fromPause){
+  if(!pv)return;clearInterval(pv.iv);const was=pv;pv=null;$('#dPrev').textContent='پیش‌نمایش';mark(-1);
+  setTimeout(()=>was.out.disconnect(),300);if(!fromPause&&was.song){if(playing)pause();head=was.h0;draw();updTime();}
+}
+function pvToggle(){pv?pvStop(false):pvStart();}
+$('#dPrev').onclick=pvToggle;
+function openDrum(){if(!Object.keys(D.g).length)loadPreset('هیپ‌هاپ');$('#dBpm').value=D.bpm;$('#dSw').value=D.sw;dSwL();$('#drum').classList.remove('hide');$('#dPrev').focus();}
+function closeDrum(){pvStop(false);$('#drum').classList.add('hide');}
+$('#drumB').onclick=openDrum;$('#dX').onclick=closeDrum;
+$('#drum').addEventListener('click',e=>{if(e.target.id==='drum')closeDrum();});
+
 renderHeads();renderInsp();updTools();layout();
-window.__mixer={get tracks(){return tracks},get sel(){return sel},op,seek,setSel,get head(){return head}};
+window.__mixer={stems:()=>stems(curT(),false),detectBPM,D,loadPreset,renderDrums:b=>renderDrums(b),get tracks(){return tracks},get sel(){return sel},op,seek,setSel,get head(){return head}};
 }
 </script>
 </body>
