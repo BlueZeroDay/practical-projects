@@ -10,6 +10,7 @@
 | [PDF به Word](./pdf-to-word) | تبدیل PDF به فایل Word قابل ویرایش، با فارسی راست‌به‌چپ، تیتر، جدول و عکس |
 | [ادیتور عکس](./photo-editor) | ویرایش عکس: نور و رنگ، فیلتر، برش، حذف آدم و اشیا، متن و استیکر، محو کردن و کاهش حجم (تکی و گروهی) |
 | [ویدیو ادیتور](./video-editor) | تدوین ویدیو: تایم‌لاین چندترکی، کار فریم‌به‌فریم، کی‌فریم، ترنزیشن، متن فارسی، شکل و نقاشی، محو کردن بخش، فیلتر، روکش، کروماکی و خروجی MP4 |
+| [تبدیل فرمت](./format-converter) | تبدیل عکس، صدا و ویدیو به فرمت‌های دیگر: JPG، PNG، WebP، ICO، PDF، MP3، WAV، MP4، WebM و GIF متحرک، با صف و خروجی ZIP |
 | [میکسر صدا](./audio-mixer) | ویرایش و میکس چندترکی صدا: جداسازی آهنگ، درام‌ساز، ۱۳ ساز با پیانو رول، میکس دقیق، برش، بیس و اکولایزر، افکت، ضبط و خروجی MP3/WAV |
 
 ## اصول
@@ -29,6 +30,7 @@
 | میکسر صدا | https://bluezeroday.github.io/practical-projects/audio-mixer/ |
 | ویدیو ادیتور | https://bluezeroday.github.io/practical-projects/video-editor/ |
 | ادیتور عکس | https://bluezeroday.github.io/practical-projects/photo-editor/ |
+| تبدیل فرمت | https://bluezeroday.github.io/practical-projects/format-converter/ |
 
 **آفلاین:**
 
