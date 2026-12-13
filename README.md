@@ -8,7 +8,8 @@
 |-------|-------|
 | [قیچی PDF](./pdf-cutter) | جدا کردن صفحه‌های دلخواه از یک PDF و ساخت PDF جدید |
 | [PDF به Word](./pdf-to-word) | تبدیل PDF به فایل Word قابل ویرایش، با فارسی راست‌به‌چپ، تیتر، جدول و عکس |
-| [ویدیو ادیتور](./video-editor) | تدوین ویدیو: تایم‌لاین چندترکی، برش، ترنزیشن، متن فارسی، فیلتر، روکش، کروماکی و خروجی MP4 |
+| [ادیتور عکس](./photo-editor) | ویرایش عکس: نور و رنگ، فیلتر، برش، حذف آدم و اشیا، متن و استیکر، محو کردن و کاهش حجم (تکی و گروهی) |
+| [ویدیو ادیتور](./video-editor) | تدوین ویدیو: تایم‌لاین چندترکی، کار فریم‌به‌فریم، کی‌فریم، ترنزیشن، متن فارسی، شکل و نقاشی، محو کردن بخش، فیلتر، روکش، کروماکی و خروجی MP4 |
 | [میکسر صدا](./audio-mixer) | ویرایش و میکس چندترکی صدا: جداسازی آهنگ، درام‌ساز، ۱۳ ساز با پیانو رول، میکس دقیق، برش، بیس و اکولایزر، افکت، ضبط و خروجی MP3/WAV |
 
 ## اصول
@@ -27,6 +28,7 @@
 | PDF به Word | https://bluezeroday.github.io/practical-projects/pdf-to-word/ |
 | میکسر صدا | https://bluezeroday.github.io/practical-projects/audio-mixer/ |
 | ویدیو ادیتور | https://bluezeroday.github.io/practical-projects/video-editor/ |
+| ادیتور عکس | https://bluezeroday.github.io/practical-projects/photo-editor/ |
 
 **آفلاین:**
 
