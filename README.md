@@ -7,6 +7,7 @@
 | ابزار | توضیح |
 |-------|-------|
 | [قیچی PDF](./pdf-cutter) | جدا کردن صفحه‌های دلخواه از یک PDF و ساخت PDF جدید |
+| [ابزار کامل PDF](./pdf-tools) | ادغام و مرتب‌سازی صفحه‌ها، رمزگذاری AES-256 و برداشتن رمز، واترمارک، شماره صفحه، امضا، پر کردن فرم، افزودن متن، کاهش حجم، تبدیل به عکس و برعکس |
 | [PDF به Word](./pdf-to-word) | تبدیل PDF به فایل Word قابل ویرایش، با فارسی راست‌به‌چپ، تیتر، جدول و عکس |
 | [ادیتور عکس](./photo-editor) | ویرایش عکس: نور و رنگ، فیلتر، برش، حذف آدم و اشیا، متن و استیکر، محو کردن و کاهش حجم (تکی و گروهی) |
 | [ویدیو ادیتور](./video-editor) | تدوین ویدیو: تایم‌لاین چندترکی، کار فریم‌به‌فریم، کی‌فریم، ترنزیشن، متن فارسی، شکل و نقاشی، محو کردن بخش، فیلتر، روکش، کروماکی و خروجی MP4 |
@@ -27,6 +28,7 @@
 | ابزار | لینک |
 |-------|------|
 | قیچی PDF | https://bluezeroday.github.io/practical-projects/pdf-cutter/ |
+| ابزار کامل PDF | https://bluezeroday.github.io/practical-projects/pdf-tools/ |
 | PDF به Word | https://bluezeroday.github.io/practical-projects/pdf-to-word/ |
 | میکسر صدا | https://bluezeroday.github.io/practical-projects/audio-mixer/ |
 | ویدیو ادیتور | https://bluezeroday.github.io/practical-projects/video-editor/ |

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ابزار کامل PDF</title>
+<meta name="claude:search" content="A Persian, right-to-left PDF toolbox that runs entirely in the browser. Merge PDFs and images, reorder, rotate and delete pages, password-protect with AES-256 or remove a password, add text or image watermarks, page numbers, signatures, fill PDF forms, add text anywhere, compress PDFs, edit metadata, convert PDF to images and images to PDF. Works offline with no upload. Like a lightweight Acrobat or iLovePDF alternative.">
+<style>
+@font-face{font-family:Vazir;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f0,#111214);--panel:light-dark(#fbfaf7,#17181b);--card:light-dark(#ffffff,#1f2125);--ink:light-dark(#17181b,#eceef1);--mute:light-dark(#686c74,#9a9ea8);--line:light-dark(#e1dfd9,#2e3137);--acc:light-dark(#2347c5,#7f9cff);--accink:light-dark(#ffffff,#0c1022);--accsoft:light-dark(#e9eefc,#1c2442);--red:light-dark(#c92a2a,#ff6b6b);--redsoft:light-dark(#fdeaea,#3a1c1e);--ok:light-dark(#1d7a4c,#5fd39a);--oksoft:light-dark(#e6f4ec,#173226);--warn:light-dark(#9a5b00,#f2b84b);--warnsoft:light-dark(#fff4dc,#33290f);--sh:0 1px 2px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Vazir,Tahoma,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+.hide{display:none!important}
+svg{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,32px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);min-height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;white-space:nowrap;border:0;background:none;padding:0}
+.logo svg{width:32px;height:32px}
+.back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.back svg{width:18px;height:18px}
+.tt{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt svg{width:24px;height:24px;color:var(--acc)}
+.sp{flex:1}
+.priv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.priv svg{width:16px;height:16px;color:var(--ok)}
+@media(max-width:700px){.priv{display:none}.hd .logo span{display:none}.tt{font-size:15.5px}}
+</style>
+<header class="hd">
+  <button class="logo" id="logo" aria-label="صفحه‌ی اصلی"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 3h11l7 7v19H8z" fill="var(--acc)" stroke="var(--acc)"/><path d="M19 3v7h7" stroke="var(--accink)" stroke-width="2"/><path d="M12 17h10M12 21h10M12 25h6" stroke="var(--accink)" stroke-width="2" stroke-linecap="round"/></svg><span>ابزار کامل PDF</span></button>
+  <button class="back hide" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>همه‌ی ابزارها</button>
+  <div class="tt hide" id="tt"><span id="ttI"></span><span id="ttN"></span></div>
+  <span class="sp"></span>
+  <span class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>فایل‌ها از دستگاهت بیرون نمی‌روند</span>
+</header>
+
+<style>
+.home{max-width:1180px;margin:0 auto;padding:clamp(22px,5vw,56px) clamp(14px,3vw,32px) 40px}
+.home h1{font-size:clamp(28px,4.6vw,46px);line-height:1.2;margin:0 0 10px;font-weight:850;letter-spacing:-.3px}
+.home h1 em{font-style:normal;color:var(--acc)}
+.home .lead{font-size:17px;color:var(--mute);margin:0 0 24px;max-width:44em}
+.hdrop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:18px;padding:16px 18px;background:var(--panel);margin-bottom:30px;transition:border-color .2s,background .2s}
+body.drag .hdrop{border-color:var(--acc);background:var(--accsoft)}
+.hdrop p{margin:0;flex:1 1 260px;color:var(--mute);font-size:14.5px}
+.hdrop p b{color:var(--ink)}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:var(--accink);border:0;border-radius:12px;min-height:48px;padding:0 20px;font-size:16px;font-weight:700}
+.pbtn svg{width:20px;height:20px}
+.carry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accsoft);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:14px;padding:12px 16px;margin-bottom:24px;font-weight:600}
+.carry span{flex:1 1 220px}
+.carry button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;padding:0 12px;font-size:13.5px}
+.grp{margin:0 0 26px}
+.grp h2{font-size:14px;color:var(--mute);font-weight:700;margin:0 0 10px;letter-spacing:.2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.tc{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--sh);transition:transform .15s,border-color .15s,box-shadow .15s}
+.tc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc) 50%,var(--line));box-shadow:0 10px 30px rgba(0,0,0,.09)}
+.tc:hover .ic{background:var(--acc);color:var(--accink)}
+.tc .ic{width:44px;height:44px;border-radius:12px;background:var(--accsoft);color:var(--acc);display:grid;place-items:center;flex:none;transition:background .15s,color .15s}
+.tc .ic svg{width:25px;height:25px}
+.tc b{display:block;font-size:16px;margin-bottom:2px}
+.tc small{display:block;color:var(--mute);font-size:13.5px;line-height:1.55}
+.tc.hl{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.facts b{display:block;font-size:15px}
+.facts span{color:var(--mute);font-size:13.5px}
+@media(max-width:760px){.facts{grid-template-columns:1fr;gap:10px}.cards{grid-template-columns:1fr 1fr;gap:10px}.tc{gap:8px;padding:13px}.tc small{font-size:12.5px}}
+@media(max-width:360px){.cards{grid-template-columns:1fr}}
+</style>
+<section class="home" id="home">
+  <h1>هر کاری با PDF، <em>همین‌جا</em> و بدون آپلود.</h1>
+  <p class="lead">ادغام، مرتب‌سازی، رمز، واترمارک، شماره صفحه، امضا، فرم، کاهش حجم و تبدیل؛ همه داخل مرورگر خودت، حتی بدون اینترنت.</p>
+  <div class="hdrop" id="hdrop">
+    <button class="pbtn" id="hpick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>انتخاب فایل</button>
+    <p><b>فایل را همین‌جا رها کن</b> و بعد ابزار را انتخاب کن، یا مستقیم روی یکی از ابزارها بزن. <span id="boot">در حال آماده‌سازی…</span></p>
+  </div>
+  <div class="carry hide" id="carry"><span id="carryT"></span><button id="carryX">کنار گذاشتن فایل</button></div>
+  <div id="groups"></div>
+  <div class="facts">
+    <div><b>بدون آپلود</b><span>پردازش کامل روی دستگاه خودت انجام می‌شود؛ هیچ سروری در کار نیست.</span></div>
+    <div><b>فارسی درست</b><span>متن فارسی در واترمارک، شماره صفحه و نوشته‌ها پیوسته و راست‌به‌چپ است.</span></div>
+    <div><b>آفلاین</b><span>یک فایل HTML؛ ذخیره‌اش کن و هر وقت خواستی بدون اینترنت بازش کن.</span></div>
+  </div>
+</section>
+
+<style>
+.tool{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:calc(100vh - 62px)}
+#side{background:var(--panel);border-inline-end:1px solid var(--line);padding:16px;display:grid;gap:16px;align-content:start;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+#stage{min-width:0;position:relative}
+@media(max-width:900px){.tool{grid-template-columns:1fr}#side{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}}
+.pane{display:grid;gap:18px;align-content:start}
+.sec{display:grid;gap:8px}
+.sec>label,.lb{font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lb output,.lb .v{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.hint{font-size:12.5px;color:var(--mute);line-height:1.6;margin:0}
+.note{font-size:13px;line-height:1.65;border-radius:10px;padding:9px 11px;background:var(--accsoft)}
+.note.w{background:var(--warnsoft);color:var(--warn)}
+.note.e{background:var(--redsoft);color:var(--red)}
+.note.o{background:var(--oksoft);color:var(--ok)}
+.in{width:100%;min-height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:15px}
+.in:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+textarea.in{min-height:70px;resize:vertical;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:4px 10px;font-size:13.5px;font-weight:600;line-height:1.35}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg.col{display:grid;gap:6px}
+.seg.col button{text-align:start;padding:8px 12px}
+.seg.col button small{display:block;font-weight:400;font-size:12.5px;opacity:.75}
+input[type=range]{width:100%;accent-color:var(--acc);margin:0;height:24px}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:3px;flex:none}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;cursor:pointer}
+.tg small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.sw{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .15s}
+.sw:checked{background:var(--acc)}
+.sw:checked::after{inset-inline-start:21px}
+.chk{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.go{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--acc);color:var(--accink);border:0;border-radius:13px;min-height:54px;font-size:17px;font-weight:800;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 30%,transparent)}
+.go svg{width:22px;height:22px}
+.sbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.sbtn:hover:not(:disabled){border-color:var(--mute)}
+.sbtn svg{width:17px;height:17px}
+.sbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sbtn.danger{color:var(--red)}
+.pos{display:grid;grid-template-columns:repeat(3,40px);gap:5px}
+.pos button{height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0;display:grid;place-items:center}
+.pos button i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.pos button[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.pos button[aria-pressed=true] i{background:var(--acc)}
+.pos.six{grid-template-rows:1fr 1fr}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.swatches button{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);padding:0}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+.fl{display:grid;gap:6px}
+.fi{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 9px}
+.fi i{width:10px;height:32px;border-radius:4px;flex:none}
+.fi div{flex:1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.fi div b{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi button{width:32px;height:32px;border-radius:8px;border:0;background:transparent;display:grid;place-items:center;padding:0;color:var(--mute)}
+.fi button:hover{background:var(--bg);color:var(--ink)}
+.fi button svg{width:17px;height:17px}
+.res{display:grid;gap:8px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px;display:grid;gap:8px;animation:pop .25s}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.rc .rn{display:flex;align-items:center;gap:9px}
+.rc .rn svg{width:26px;height:26px;color:var(--ok)}
+.rc .rn div{flex:1;font-size:12.5px;color:var(--mute)}
+.rc .rn b{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .rb{display:flex;gap:6px;flex-wrap:wrap}
+.rc .rb .sbtn{flex:1}
+.rc .rb .dl{background:var(--ok);border-color:var(--ok);color:#fff}
+.cmp{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.cmp .bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.cmp .bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.keys{font-size:12px;color:var(--mute);line-height:2}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--card);font-size:11.5px}
+details.more summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--acc);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary{margin-bottom:8px}
+.pwrap{position:relative}
+.pwrap .in{padding-inline-end:44px}
+.pwrap button{position:absolute;inset-inline-end:4px;top:4px;width:36px;height:34px;border:0;background:transparent;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.pwrap button svg{width:19px;height:19px}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+</style>
+<section class="tool hide" id="tool">
+<aside id="side">
+  <div class="sec" id="fileBox"></div>
+
+  <!-- ادغام / مرتب‌سازی / عکس به PDF -->
+  <div class="pane" data-p="merge organize img2pdf">
+    <div class="sec" id="imgOpts">
+      <label>اندازه‌ی صفحه برای عکس‌ها</label>
+      <div class="seg" id="imgSize"><button data-v="a4">A4</button><button data-v="letter">Letter</button><button data-v="fit">هم‌اندازه‌ی عکس</button></div>
+      <label>حاشیه</label>
+      <div class="seg" id="imgMargin"><button data-v="0">بدون حاشیه</button><button data-v="18">کم</button><button data-v="40">زیاد</button></div>
+    </div>
+    <div class="sec">
+      <label for="orgName">نام فایل خروجی</label>
+      <input class="in" id="orgName" dir="auto" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="note hide" id="orgNote"></div>
+    <button class="go" id="orgGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><span id="orgGoT">ساخت PDF</span></button>
+    <div class="keys"><kbd>کلیک</kbd> انتخاب · <kbd>Shift</kbd>+کلیک انتخاب پشت‌سرهم · کشیدن برای جابه‌جایی · <kbd>Delete</kbd> حذف · <kbd>Ctrl</kbd>+<kbd>Z</kbd> واگرد · <kbd>R</kbd> چرخش</div>
+  </div>
+
+  <!-- کاهش حجم -->
+  <div class="pane" data-p="compress">
+    <div class="sec">
+      <label>روش</label>
+      <div class="seg col" id="cmMode">
+        <button data-v="smart">فشرده‌سازی عکس‌ها (پیشنهادی)<small>عکس‌های داخل PDF کوچک و فشرده می‌شوند؛ متن و خط‌ها دست‌نخورده و قابل انتخاب می‌مانند.</small></button>
+        <button data-v="raster">تبدیل کامل صفحه‌ها به عکس<small>بیشترین کاهش برای اسکن‌ها، ولی متن دیگر قابل انتخاب و جست‌وجو نیست.</small></button>
+        <button data-v="lossless">بدون افت کیفیت<small>فقط بازنویسی فشرده‌تر ساختار و حذف اشیای بی‌استفاده؛ معمولاً کاهش کم.</small></button>
+      </div>
+    </div>
+    <div class="sec" id="cmQ">
+      <label>سطح فشرده‌سازی</label>
+      <div class="seg" id="cmPreset"><button data-v="low">زیاد<br><small>کیفیت کمتر</small></button><button data-v="mid">متعادل</button><button data-v="high">کم<br><small>کیفیت بالا</small></button><button data-v="custom">دلخواه</button></div>
+      <div id="cmCustom" class="sec hide">
+        <div class="lb">وضوح <output id="cmDpiV"></output></div><input type="range" id="cmDpi" min="50" max="300" step="10">
+        <div class="lb">کیفیت JPEG <output id="cmQV"></output></div><input type="range" id="cmQual" min="20" max="95" step="5">
+      </div>
+      <label class="tg">سیاه‌وسفید<input type="checkbox" class="sw" id="cmGray"></label>
+    </div>
+    <label class="tg"><span>حذف اطلاعات سند<small>عنوان، نویسنده، XMP و پیش‌نمایش‌های داخلی</small></span><input type="checkbox" class="sw" id="cmStrip"></label>
+    <div class="note w hide" id="cmWarn">در این روش متن به عکس تبدیل می‌شود: دیگر قابل انتخاب، کپی یا جست‌وجو نیست و لینک‌ها و فرم‌ها از بین می‌روند.</div>
+    <button class="go" id="cmGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>کاهش حجم</button>
+  </div>
+
+  <!-- رمز گذاشتن -->
+  <div class="pane" data-p="protect">
+    <div class="sec">
+      <label for="pw1">رمز باز کردن فایل</label>
+      <div class="pwrap"><input class="in" id="pw1" type="password" autocomplete="new-password" dir="ltr"><button class="eye" data-t="pw1" aria-label="نمایش رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <div class="meter"><i id="pwM"></i></div>
+      <span class="hint" id="pwMT">رمز را وارد کن.</span>
+      <label for="pw2">تکرار رمز</label>
+      <div class="pwrap"><input class="in" id="pw2" type="password" autocomplete="new-password" dir="ltr"><button class="eye" data-t="pw2" aria-label="نمایش رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    </div>
+    <details class="more" id="pwMore">
+      <summary>محدودیت‌ها و رمز مالک (اختیاری)</summary>
+      <div class="sec">
+        <label class="chk"><input type="checkbox" id="pPrint" checked>اجازه‌ی چاپ</label>
+        <label class="chk"><input type="checkbox" id="pCopy" checked>اجازه‌ی کپی متن و عکس</label>
+        <label class="chk"><input type="checkbox" id="pModify" checked>اجازه‌ی ویرایش محتوا</label>
+        <label class="chk"><input type="checkbox" id="pAnnot" checked>اجازه‌ی یادداشت‌گذاری و پر کردن فرم</label>
+        <label class="chk"><input type="checkbox" id="pAssemble" checked>اجازه‌ی جابه‌جایی و حذف صفحه</label>
+        <label for="pwO">رمز مالک</label>
+        <div class="pwrap"><input class="in" id="pwO" type="password" autocomplete="new-password" dir="ltr" placeholder="خالی = ساخت خودکار"><button class="eye" data-t="pwO" aria-label="نمایش رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <p class="hint">محدودیت‌ها را برنامه‌ی نمایش‌دهنده اعمال می‌کند و همه‌ی برنامه‌ها به آن پایبند نیستند. رمز مالک برای برداشتن محدودیت‌هاست؛ اگر خالی بماند و محدودیتی گذاشته باشی، یک رمز تصادفی ساخته می‌شود.</p>
+      </div>
+    </details>
+    <div class="note">رمزگذاری با <b>AES-256</b>، همان استانداردی که Acrobat استفاده می‌کند. رمز را جایی یادداشت کن؛ بدون آن فایل باز نمی‌شود.</div>
+    <button class="go" id="prGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>رمز بگذار</button>
+  </div>
+
+  <!-- برداشتن رمز -->
+  <div class="pane" data-p="unlock">
+    <div class="note" id="ulInfo">PDF رمزدار را باز کن. رمز را همان موقع می‌پرسم.</div>
+    <button class="go" id="ulGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg>برداشتن رمز و ذخیره</button>
+    <p class="hint">فقط فایلی که رمزش را می‌دانی باز می‌شود؛ این ابزار رمز را حدس نمی‌زند یا نمی‌شکند. خروجی همان محتوای اصلی است (متن، فونت و کیفیت دست‌نخورده)، فقط بدون رمز و محدودیت.</p>
+  </div>
+
+  <!-- واترمارک -->
+  <div class="pane" data-p="watermark">
+    <div class="seg" id="wmType"><button data-v="text">متن</button><button data-v="image">عکس / لوگو</button></div>
+    <div class="sec" id="wmTextBox">
+      <label for="wmText">متن واترمارک</label>
+      <input class="in" id="wmText" dir="auto" autocomplete="off">
+      <div class="row2">
+        <div class="sec"><label>رنگ</label><div class="swatches" id="wmColor"></div></div>
+        <div class="sec"><label>ضخامت</label><div class="seg" id="wmBold"><button data-v="0">معمولی</button><button data-v="1">ضخیم</button></div></div>
+      </div>
+      <div class="lb">اندازه‌ی قلم <output id="wmSizeV"></output></div><input type="range" id="wmSize" min="10" max="160" step="2">
+    </div>
+    <div class="sec hide" id="wmImgBox">
+      <button class="sbtn" id="wmImgPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg><span id="wmImgName">انتخاب عکس (PNG یا JPG)</span></button>
+      <div class="lb">اندازه (نسبت به عرض صفحه) <output id="wmScaleV"></output></div><input type="range" id="wmScale" min="5" max="100" step="1">
+    </div>
+    <div class="lb">شفافیت <output id="wmOpV"></output></div><input type="range" id="wmOp" min="5" max="100" step="1">
+    <div class="lb">چرخش <output id="wmRotV"></output></div><input type="range" id="wmRot" min="-90" max="90" step="5">
+    <div class="sec"><label>جایگاه</label>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="pos" id="wmPos"></div>
+      <label class="tg" style="flex:1 1 140px"><span>کاشی‌کاری<small>تکرار در سراسر صفحه</small></span><input type="checkbox" class="sw" id="wmTile"></label></div>
+    </div>
+    <div class="sec"><label for="wmPages">صفحه‌ها</label><input class="in" id="wmPages" placeholder="همه — یا مثلاً ۱ تا ۳، ۵" dir="auto" autocomplete="off"><span class="hint" id="wmPagesH"></span></div>
+    <button class="go" id="wmGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg>افزودن واترمارک</button>
+  </div>
+
+  <!-- شماره صفحه -->
+  <div class="pane" data-p="numbers">
+    <div class="sec"><label>قالب</label>
+      <div class="seg" id="nmFmt"><button data-v="{n}">۱</button><button data-v="صفحه {n}">صفحه ۱</button><button data-v="{n} از {total}">۱ از ۱۰</button><button data-v="صفحه {n} از {total}">صفحه ۱ از ۱۰</button><button data-v="{n} / {total}">۱ / ۱۰</button><button data-v="- {n} -">- ۱ -</button></div>
+      <input class="in" id="nmTpl" dir="auto" autocomplete="off" aria-label="قالب دلخواه">
+      <span class="hint"><code>{n}</code> شماره‌ی صفحه و <code>{total}</code> تعداد کل است؛ هر متنی کنارش بنویسی می‌آید.</span>
+    </div>
+    <div class="sec"><label>رقم‌ها</label><div class="seg" id="nmDig"><button data-v="fa">فارسی ۱۲۳</button><button data-v="en">انگلیسی 123</button></div></div>
+    <div class="sec"><label>جایگاه</label><div class="pos six" id="nmPos"></div></div>
+    <div class="row2">
+      <div class="sec"><div class="lb">اندازه <output id="nmSizeV"></output></div><input type="range" id="nmSize" min="7" max="28" step="1"></div>
+      <div class="sec"><div class="lb">فاصله از لبه <output id="nmMarV"></output></div><input type="range" id="nmMar" min="10" max="80" step="2"></div>
+    </div>
+    <div class="row2">
+      <div class="sec"><label for="nmStart">شروع از عدد</label><input class="in" id="nmStart" inputmode="numeric" value="۱"></div>
+      <div class="sec"><label>رنگ</label><div class="swatches" id="nmColor"></div></div>
+    </div>
+    <label class="tg"><span>صفحه‌ی اول شماره نخورد<small>مثلاً برای جلد؛ شماره‌گذاری از صفحه‌ی دوم با «شروع از عدد»</small></span><input type="checkbox" class="sw" id="nmSkip"></label>
+    <div class="sec"><label for="nmHead">متن سرصفحه / پاصفحه (اختیاری)</label><input class="in" id="nmHead" dir="auto" autocomplete="off" placeholder="مثلاً نام گزارش"><span class="hint">در لبه‌ی مقابل شماره‌ها و وسط صفحه می‌نشیند.</span></div>
+    <button class="go" id="nmGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4L8 20M16 4l-2 16M4 9h16M3 15h16"/></svg>شماره‌گذاری</button>
+  </div>
+
+  <!-- امضا -->
+  <div class="pane" data-p="sign">
+    <div class="sec"><label>امضاهای من</label>
+      <div class="sigs" id="sigList"></div>
+      <button class="sbtn" id="sigNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>امضای جدید</button>
+    </div>
+    <div class="note" id="sigHint">یک امضا بساز یا انتخاب کن، بعد روی صفحه کلیک کن تا همان‌جا بنشیند. با کشیدن جابه‌جا و با گوشه‌اش بزرگ و کوچکش کن.</div>
+    <div class="sec hide" id="sigItems"></div>
+    <button class="go" id="sgGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-9 7-9s-1 9 2 9 3-4 5-4 2 2 4 2M3 21h18"/></svg>ذخیره‌ی PDF امضاشده</button>
+  </div>
+
+  <!-- افزودن متن -->
+  <div class="pane" data-p="addtext">
+    <div class="note">روی هر جای صفحه کلیک کن و بنویس. با دستگیره‌ی بالای کادر جابه‌جایش کن.</div>
+    <div class="sec">
+      <div class="lb">اندازه‌ی قلم <output id="atSizeV"></output></div><input type="range" id="atSize" min="6" max="72" step="1">
+      <label>رنگ</label><div class="swatches" id="atColor"></div>
+      <div class="seg" id="atBold"><button data-v="0">معمولی</button><button data-v="1">ضخیم</button></div>
+      <label class="tg"><span>پس‌زمینه‌ی سفید<small>برای پوشاندن نوشته‌ی زیرش</small></span><input type="checkbox" class="sw" id="atBg"></label>
+    </div>
+    <div class="hint" id="atCount"></div>
+    <button class="go" id="atGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14M12 5v14M9 19h6"/></svg>ذخیره‌ی PDF</button>
+  </div>
+
+  <!-- فرم -->
+  <div class="pane" data-p="forms">
+    <div class="note" id="fmInfo"></div>
+    <div class="fl" id="fmList"></div>
+    <label class="tg"><span>یکپارچه‌سازی (Flatten)<small>فیلدها به متن ثابت تبدیل می‌شوند و دیگر قابل ویرایش نیستند</small></span><input type="checkbox" class="sw" id="fmFlat"></label>
+    <button class="sbtn" id="fmReset">خالی کردن همه‌ی فیلدها</button>
+    <button class="go" id="fmGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>ذخیره‌ی فرم پرشده</button>
+  </div>
+
+  <!-- ویژگی‌ها -->
+  <div class="pane" data-p="meta">
+    <div class="sec" id="mtFields"></div>
+    <div class="note hide" id="mtXmp">این فایل اطلاعات XMP هم دارد. هنگام ذخیره حذف می‌شود تا با مقادیر جدید تناقض نداشته باشد.</div>
+    <button class="go" id="mtGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>ذخیره‌ی تغییرات</button>
+    <button class="sbtn danger" id="mtClear">حذف همه‌ی اطلاعات سند و ذخیره</button>
+  </div>
+
+  <!-- PDF به عکس -->
+  <div class="pane" data-p="pdf2img">
+    <div class="sec"><label>قالب</label><div class="seg" id="piFmt"><button data-v="png">PNG<br><small>بی‌افت</small></button><button data-v="jpg">JPG<br><small>کم‌حجم</small></button></div></div>
+    <div class="sec"><label>وضوح</label><div class="seg" id="piDpi"><button data-v="72">۷۲<br><small>صفحه‌نمایش</small></button><button data-v="150">۱۵۰<br><small>معمولی</small></button><button data-v="200">۲۰۰</button><button data-v="300">۳۰۰<br><small>چاپ</small></button></div></div>
+    <div class="sec" id="piQBox"><div class="lb">کیفیت JPG <output id="piQV"></output></div><input type="range" id="piQ" min="40" max="100" step="5"></div>
+    <div class="hint" id="piCount"></div>
+    <button class="go" id="piGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>ساخت عکس‌ها</button>
+  </div>
+
+  <div class="res" id="res"></div>
+</aside>
+
+<style>
+.empty{display:grid;place-items:center;min-height:calc(100vh - 62px);padding:24px}
+.ebox{width:min(560px,100%);border:2px dashed var(--line);border-radius:22px;padding:36px 24px;display:grid;justify-items:center;gap:12px;text-align:center;background:var(--panel);transition:border-color .2s,background .2s}
+body.drag .ebox{border-color:var(--acc);background:var(--accsoft)}
+.ebox .ic{width:64px;height:64px;border-radius:18px;background:var(--accsoft);color:var(--acc);display:grid;place-items:center}
+.ebox .ic svg{width:34px;height:34px}
+.ebox h3{margin:0;font-size:20px}
+.ebox p{margin:0;color:var(--mute);font-size:14px}
+.bar{position:sticky;top:62px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.bar .cnt{font-size:13px;color:var(--mute);margin-inline-start:auto;white-space:nowrap}
+.zoom{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}
+.zoom input{width:100px}
+@media(max-width:900px){.bar{top:62px}.bar .sbtn svg+span{display:none}.zoom{display:none}.bar .sep{display:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,150px),1fr));gap:16px;padding:18px 16px 60px}
+@media(max-width:600px){.grid{--tw:104px!important;gap:10px;padding:12px 10px 50px}}
+.pc{position:relative;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:7px 7px 3px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:border-color .12s,box-shadow .12s,opacity .12s}
+.pc:hover{border-color:var(--mute)}
+.pc .pv{position:relative;aspect-ratio:4/5}
+.pc .pv canvas,.pc .pv .ph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--r,0deg));background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);border-radius:2px;transition:transform .2s}
+.pc .pv .ph{background:linear-gradient(110deg,#f1f1f1 30%,#fafafa 50%,#f1f1f1 70%);background-size:200% 100%;animation:sh 1.4s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+.pc .pf{display:flex;align-items:center;gap:5px;justify-content:center;font-size:12.5px;font-weight:700;color:var(--mute);padding-top:3px;white-space:nowrap;overflow:hidden}
+.pc .pf i{width:8px;height:8px;border-radius:50%;flex:none}
+.pc .pf small{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.pc .pa{position:absolute;top:10px;inset-inline-end:10px;display:none;flex-direction:column;gap:4px}
+.pc:hover .pa,.pc:focus-within .pa{display:flex}
+.pc .pa button{width:32px;height:32px;border-radius:8px;border:0;background:rgba(20,22,26,.78);color:#fff;display:grid;place-items:center;padding:0}
+.pc .pa button:hover{background:rgba(20,22,26,.95)}
+.pc .pa button svg{width:17px;height:17px}
+.pc .ck{position:absolute;top:-9px;inset-inline-start:-9px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accink);display:none;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pc .ck svg{width:15px;height:15px}
+.pc.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.pc.on .ck{display:grid}
+.pc.off{opacity:.45}
+.pc.off .pv{filter:grayscale(1)}
+.pc .grip{display:none;position:absolute;bottom:26px;inset-inline-start:8px;width:34px;height:34px;border-radius:9px;background:rgba(20,22,26,.72);color:#fff;place-items:center;touch-action:none}
+.pc .grip svg{width:18px;height:18px}
+@media(pointer:coarse){.grid.dr .pc .grip{display:grid}.pc .pa{display:flex}}
+@media(max-width:600px){.pc .pa{top:6px;inset-inline-end:6px;gap:3px}.pc .pa button,.pc .grip{width:27px;height:27px}.pc .pa button svg,.pc .grip svg{width:15px;height:15px}.pc .grip{bottom:24px;inset-inline-start:6px}}
+.pc.ghost{position:fixed;z-index:80;pointer-events:none;opacity:.9;box-shadow:0 18px 40px rgba(0,0,0,.3);transform:rotate(-2deg)}
+.pc.dragging{opacity:.3}
+.pc.ib::before,.pc.ia::before{content:"";position:absolute;top:6px;bottom:6px;width:4px;border-radius:2px;background:var(--acc)}
+.pc.ib::before{inset-inline-start:-11px}
+.pc.ia::before{inset-inline-end:-11px}
+</style>
+<main id="stage">
+  <div class="empty" id="empty">
+    <div class="ebox">
+      <div class="ic" id="emptyI"></div>
+      <h3 id="emptyT"></h3>
+      <p id="emptyD"></p>
+      <button class="pbtn" id="emptyPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span id="emptyB">انتخاب فایل</span></button>
+      <p>یا فایل را همین‌جا بکش و رها کن</p>
+    </div>
+  </div>
+
+  <div class="mp hide" data-m="grid">
+    <div class="bar" id="gBar">
+      <button class="sbtn" data-g="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="gAddT">افزودن فایل</span></button>
+      <span class="sep"></span>
+      <button class="sbtn" data-g="all"><span>انتخاب همه</span></button>
+      <button class="sbtn" data-g="none"><span>هیچ‌کدام</span></button>
+      <span class="sep og"></span>
+      <button class="sbtn og" data-g="rl" title="چرخش به چپ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.5 15a7 7 0 1 0 1.7-7.3L4 10"/></svg><span>چپ</span></button>
+      <button class="sbtn og" data-g="rr" title="چرخش به راست"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6"/><path d="M18.5 15a7 7 0 1 1-1.7-7.3L20 10"/></svg><span>راست</span></button>
+      <button class="sbtn og danger" data-g="del" title="حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>حذف</span></button>
+      <button class="sbtn og" data-g="blank" title="افزودن صفحه‌ی خالی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/></svg><span>صفحه‌ی خالی</span></button>
+      <button class="sbtn og" data-g="rev" title="برعکس کردن ترتیب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span>برعکس</span></button>
+      <button class="sbtn og" data-g="undo" title="واگرد (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>واگرد</span></button>
+      <label class="zoom">اندازه<input type="range" id="gZoom" min="100" max="300" value="150"></label>
+      <span class="cnt" id="gCnt"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+<style>
+.pvw{display:grid;justify-items:center;gap:12px;padding:16px 16px 50px}
+.pager{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.pager .sbtn{min-width:44px}
+.pframe{position:relative;max-width:100%;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.18);border-radius:3px;line-height:0}
+.pframe canvas{max-width:100%;height:auto;display:block}
+.pframe .spin{position:absolute;top:10px;left:10px}
+.spin{width:22px;height:22px;border:3px solid color-mix(in srgb,var(--acc) 25%,transparent);border-top-color:var(--acc);border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.vw{display:grid;justify-items:center;gap:22px;padding:20px 14px 80px}
+.vp{position:relative;width:min(100%,var(--vw,880px));background:#fff;box-shadow:0 4px 22px rgba(0,0,0,.16);border-radius:2px}
+.vp canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vp .ol{position:absolute;inset:0}
+.vp .vn{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:12px;color:var(--mute);padding-top:3px}
+.vw.place .vp .ol{cursor:crosshair}
+.it{position:absolute;touch-action:none}
+.it.sig{border:1.5px dashed transparent;cursor:move}
+.it.sig img{width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.it.sig:hover,.it.sel{border-color:var(--acc)!important}
+.it .h{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--accink);border:2px solid #fff;display:none;place-items:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.3);touch-action:none}
+.it .h svg{width:15px;height:15px}
+.it.sel .h,.it:hover .h{display:grid}
+.it .h.x{top:-15px;right:-15px;background:var(--red)}
+.it .h.rs{bottom:-15px;right:-15px;cursor:nwse-resize}
+.it .h.mv{top:-15px;left:-15px;cursor:move}
+.it .h.cp{bottom:-15px;left:-15px;background:var(--ink);color:var(--bg)}
+.it.txt{min-width:12px}
+.it.txt .te{outline:1.5px dashed color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:1px;white-space:pre;font-family:Vazir;line-height:1.5;padding:0;margin:0;min-width:.5em;cursor:text;caret-color:var(--acc)}
+.it.txt .te:empty::before{content:"بنویس…";opacity:.4}
+.it.txt.sel .te{outline:2px solid var(--acc)}
+.it.txt.bg .te{background:#fff}
+.fw{position:absolute;box-sizing:border-box}
+.fw input,.fw select,.fw textarea{width:100%;height:100%;border:1px solid rgba(35,71,197,.45);background:rgba(220,230,255,.55);color:#111;font-family:Vazir,Tahoma,sans-serif;padding:0 3px;border-radius:2px;margin:0;resize:none;line-height:1.25}
+.fw textarea{padding:2px 3px}
+.fw input:focus,.fw select:focus,.fw textarea:focus{outline:2px solid var(--acc);background:rgba(235,240,255,.9)}
+.fw input[type=checkbox],.fw input[type=radio]{accent-color:#2347c5;cursor:pointer}
+.fw.ro input,.fw.ro select,.fw.ro textarea{background:rgba(200,200,200,.4);border-color:#aaa}
+.fw.flash{animation:flash 1s}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px #ffb100}}
+.info{max-width:760px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:18px}
+.fcard{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--sh)}
+.fcard canvas{width:100%;height:auto;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.18);border-radius:2px}
+.fcard h3{margin:0 0 6px;font-size:17px;word-break:break-all}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;word-break:break-word;unicode-bidi:plaintext;text-align:right}
+@media(max-width:560px){.fcard{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px}}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.compare figure{margin:0;display:grid;gap:6px;justify-items:center;font-size:13px;color:var(--mute)}
+.compare .cv{width:100%;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#fff;aspect-ratio:1;position:relative}
+.compare .cv canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+</style>
+  <div class="mp hide" data-m="preview">
+    <div class="pvw">
+      <div class="pager"><button class="sbtn" id="pvPrev" aria-label="صفحه‌ی قبل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><span id="pvT"></span><button class="sbtn" id="pvNext" aria-label="صفحه‌ی بعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+      <div class="pframe" id="pvF"><canvas id="pvC" width="10" height="10"></canvas><div class="spin hide" id="pvS"></div></div>
+      <span class="hint">پیش‌نمایش دقیقِ خروجی است، نه شبیه‌سازی.</span>
+    </div>
+  </div>
+
+  <div class="mp hide" data-m="viewer"><div class="vw" id="vw"></div></div>
+
+  <div class="mp hide" data-m="info"><div class="info" id="info"></div></div>
+</main>
+</section>
+
+<style>
+.ovl{position:fixed;inset:0;z-index:90;background:rgba(10,11,14,.55);display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.dlg{background:var(--panel);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.4);width:min(460px,100%);padding:20px;display:grid;gap:14px;max-height:calc(100vh - 32px);overflow:auto}
+.dlg h3{margin:0;font-size:18px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .acts .pbtn{min-height:44px;font-size:15px}
+.dlg.wide{width:min(640px,100%)}
+@media(max-width:600px){.sigpad,.sigprev{aspect-ratio:3/2}}
+#busy .dlg{width:min(380px,100%);justify-items:center;text-align:center}
+#busy .spin{width:38px;height:38px;border-width:4px}
+.prog{width:100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.sigtabs{display:flex;gap:6px}
+.sigpad{position:relative;max-height:46vh;border:1px solid var(--line);border-radius:12px;background:repeating-linear-gradient(0deg,transparent 0 79%,color-mix(in srgb,var(--mute) 25%,transparent) 79% 80%,transparent 80%) #fff;touch-action:none;aspect-ratio:5/2;overflow:hidden}
+.sigpad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.sigpad .ln{position:absolute;left:8%;right:8%;bottom:22%;border-bottom:1.5px solid #c9c9c9;pointer-events:none}
+.sigprev{border:1px solid var(--line);border-radius:12px;background:#fff;aspect-ratio:5/2;display:grid;place-items:center;overflow:hidden;background-image:linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.sigprev img,.sigprev canvas{max-width:92%;max-height:88%}
+.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sigs .sg{position:relative;border:2px solid var(--line);border-radius:10px;background:#fff;aspect-ratio:5/2;display:grid;place-items:center;padding:4px;cursor:pointer}
+.sigs .sg img{max-width:100%;max-height:100%}
+.sigs .sg[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.sigs .sg .x{position:absolute;top:-8px;inset-inline-end:-8px;width:24px;height:24px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;padding:0;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:600;z-index:100;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);font-size:14.5px;text-align:center}
+.toast.err{background:var(--red);color:#fff}
+.dz{position:fixed;inset:0;z-index:85;background:color-mix(in srgb,var(--acc) 82%,transparent);color:#fff;display:none;place-items:center;font-size:clamp(22px,4vw,36px);font-weight:800;pointer-events:none}
+body.drag.intool .dz{display:grid}
+</style>
+<div class="ovl hide" id="pwDlg" role="dialog" aria-modal="true" aria-labelledby="pwH">
+  <form class="dlg" id="pwForm">
+    <h3 id="pwH">این PDF رمز دارد</h3>
+    <p class="hint" id="pwFor"></p>
+    <div class="pwrap"><input class="in" id="pwIn" type="password" autocomplete="off" dir="ltr" aria-label="رمز"><button type="button" class="eye" data-t="pwIn" aria-label="نمایش رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div class="note e hide" id="pwErr">رمز اشتباه است. دوباره امتحان کن.</div>
+    <div class="acts"><button type="button" class="sbtn" id="pwCancel">انصراف</button><button class="pbtn" type="submit">باز کردن</button></div>
+  </form>
+</div>
+
+<div class="ovl hide" id="sigDlg" role="dialog" aria-modal="true" aria-labelledby="sigH">
+  <div class="dlg wide">
+    <h3 id="sigH">امضای جدید</h3>
+    <div class="seg sigtabs" id="sigTab"><button data-v="draw">کشیدن</button><button data-v="type">تایپ نام</button><button data-v="image">عکس امضا</button></div>
+    <div id="sigDraw" class="sec">
+      <div class="sigpad" id="sigPad"><div class="ln"></div><canvas id="sigCv"></canvas></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="swatches" id="sigColor"></div>
+        <div class="seg" id="sigW" style="flex:1 1 220px"><button data-v="2">نازک</button><button data-v="3.5">متوسط</button><button data-v="5.5">ضخیم</button></div>
+        <button class="sbtn" id="sigUndo">واگرد</button><button class="sbtn" id="sigClear">پاک کردن</button>
+      </div>
+    </div>
+    <div id="sigType" class="sec hide">
+      <input class="in" id="sigName" dir="auto" placeholder="نام و نام خانوادگی" autocomplete="name">
+      <div class="seg" id="sigStyle"><button data-v="0">ساده</button><button data-v="1">ضخیم</button><button data-v="2">مورب</button><button data-v="3">نازک کشیده</button></div>
+      <div class="sigprev"><canvas id="sigTypeCv"></canvas></div>
+    </div>
+    <div id="sigImg" class="sec hide">
+      <button class="sbtn" id="sigImgPick">انتخاب عکس امضا…</button>
+      <label class="tg">حذف پس‌زمینه‌ی روشن<input type="checkbox" class="sw" id="sigKey" checked></label>
+      <div class="sigprev"><canvas id="sigImgCv"></canvas></div>
+      <span class="hint">بهتر است امضا روی کاغذ سفید با خودکار تیره باشد.</span>
+    </div>
+    <label class="chk"><input type="checkbox" id="sigSave" checked>نگه داشتن در همین مرورگر برای دفعه‌های بعد</label>
+    <div class="acts"><button class="sbtn" id="sigCancel">انصراف</button><button class="pbtn" id="sigOk">استفاده از این امضا</button></div>
+  </div>
+</div>
+
+<div class="ovl hide" id="busy" role="alertdialog" aria-modal="true" aria-live="polite">
+  <div class="dlg"><div class="spin"></div><b id="busyT">لطفاً صبر کن…</b><div class="prog hide" id="busyP"><i></i></div><span class="hint" id="busyS"></span><button class="sbtn hide" id="busyX">لغو</button></div>
+</div>
+<div class="dz">فایل را رها کن</div>
+<div class="toast hide" id="toast" role="status"></div>
+<input type="file" id="fileIn" class="hide" multiple>
+<input type="file" id="imgIn" class="hide" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+
+<script type="text/plain" id="L1">__PDFJS__</script>
+<script type="text/plain" id="L2">__WORKER__</script>
+<script type="text/plain" id="L3">__PDFLIB__</script>
+<script type="text/plain" id="L4">__JSZIP__</script>
+<script type="text/plain" id="L5">__FONTKIT__</script>
+<script type="text/plain" id="FR">__FONTR__</script>
+<script type="text/plain" id="FB">__FONTB__</script>
+<script>
+__PDFCRYPT__
+</script>
+<script>
+__TEXTSHAPE__
+</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
