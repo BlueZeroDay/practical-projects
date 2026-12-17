@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اسکنر سند</title>
+<meta name="claude:search" content="A Persian, right-to-left, offline browser document scanner: take or upload photos of paper documents, auto-detect the page edges, fix perspective, clean up shadows or make black and white, and export a multi-page PDF or images. Nothing is uploaded.">
+<style>
+@font-face{font-family:Vazir;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#14171d,#eceef2);--mute:light-dark(#5f6672,#9aa0aa);--panel:light-dark(#f1f4f9,#191c22);--card:light-dark(#ffffff,#21252c);--line:light-dark(#d8dde6,#323740);--blue:light-dark(#1f5fbf,#5b9bff);--deep:#16438c;--soft:light-dark(#e6eefb,#1c2840);--warn:light-dark(#9a5b00,#ffc266);--ok:light-dark(#18794e,#4cc38a);--bad:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazir,Tahoma,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--deep);color:#fff;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:18px clamp(16px,4vw,48px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo svg{width:34px;height:34px}
+.hm{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;max-width:1240px;width:100%;margin:auto;padding:24px clamp(16px,4vw,48px)}
+.hero h1{font-size:clamp(34px,5.2vw,54px);line-height:1.15;margin:0 0 14px;font-weight:850}
+.hero p.lead{font-size:18px;margin:0 0 28px;opacity:.9;max-width:34em}
+.drop{background:#fff;color:#14171d;border-radius:18px;padding:28px;display:grid;gap:14px;justify-items:start;border:3px dashed transparent;transition:border-color .2s,transform .2s}
+body.dragging .drop{border-color:#5b9bff;transform:scale(1.02)}
+.big{background:#1f5fbf;color:#fff;border:0;border-radius:12px;padding:14px 24px;font-size:18px;font-weight:700;min-height:52px;display:inline-flex;align-items:center;gap:10px}
+.big.alt{background:#e6eefb;color:#16438c}
+.big svg{width:22px;height:22px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.drop small{color:#5f6672;font-size:14px}
+.art svg{width:100%;height:auto;display:block}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1240px;width:100%;margin:0 auto;padding:22px clamp(16px,4vw,48px) 30px;border-top:1px solid rgba(255,255,255,.25)}
+.facts b{display:block;font-size:17px}
+.facts span{opacity:.85;font-size:14.5px}
+@media(max-width:820px){.hm{grid-template-columns:1fr}.art{max-width:360px;order:-1}.facts{grid-template-columns:1fr;gap:12px}}
+</style>
+<section class="hero" id="hero">
+  <div class="top"><div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 12V6h6M28 6h6v6M34 28v6h-6M12 34H6v-6"/><path d="M12 12h16v16H12z"/><path d="M16 18h8M16 22h6"/></svg>اسکنر سند</div></div>
+  <div class="hm">
+    <div>
+      <h1>از کاغذ عکس بگیر، اسکن تمیز و PDF تحویل بگیر.</h1>
+      <p class="lead">لبه‌های برگه خودکار پیدا میشه، کج‌ودرازی و سایه از بین میره و صفحه‌ها یک PDF مرتب میشن. همه‌چیز روی خود دستگاهت انجام میشه و عکس‌ها جایی نمی‌رن.</p>
+      <div class="drop">
+        <div class="btns"><button class="big" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>عکس گرفتن</button>
+        <button class="big alt" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>انتخاب عکس‌ها</button></div>
+        <small>یا عکس‌ها رو همین‌جا بکش و رها کن · <span id="boot">در حال آماده‌سازی…</span></small>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 420 300">
+        <g transform="rotate(-8 130 150)"><rect x="40" y="40" width="170" height="220" rx="6" fill="#d9c4a0"/><g transform="rotate(5 125 150)"><rect x="62" y="60" width="130" height="180" rx="3" fill="#fff"/><g fill="#c7ccd6"><rect x="76" y="78" width="70" height="8" rx="3"/><rect x="76" y="98" width="100" height="6" rx="3"/><rect x="76" y="112" width="95" height="6" rx="3"/><rect x="76" y="126" width="100" height="6" rx="3"/><rect x="76" y="148" width="100" height="40" rx="3"/></g></g></g>
+        <path d="M222 150h50m-14-14 14 14-14 14" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <g><rect x="292" y="40" width="108" height="150" rx="5" fill="#fff"/><g fill="#14171d"><rect x="306" y="56" width="52" height="8" rx="3"/></g><g fill="#5f6672"><rect x="306" y="76" width="80" height="5" rx="2"/><rect x="306" y="88" width="76" height="5" rx="2"/><rect x="306" y="100" width="80" height="5" rx="2"/><rect x="306" y="112" width="60" height="5" rx="2"/><rect x="306" y="134" width="80" height="34" rx="2" opacity=".5"/></g>
+        <rect x="292" y="204" width="108" height="36" rx="9" fill="#e5383b"/><text x="346" y="229" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" font-family="Vazir,sans-serif">PDF</text></g>
+      </svg>
+    </div>
+  </div>
+  <div class="facts">
+    <div><b>لبه‌یابی خودکار</b><span>گوشه‌های برگه پیدا میشه و اگه لازم شد با انگشت یا موس جابه‌جاشون می‌کنی.</span></div>
+    <div><b>اسکن تمیز</b><span>سایه و زردی کاغذ از بین میره؛ حالت سیاه‌وسفید هم برای متن داره.</span></div>
+    <div><b>بدون آپلود</b><span>پردازش کامل روی دستگاه خودت؛ حتی بدون اینترنت.</span></div>
+  </div>
+</section>
+
+<style>
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);padding:18px;position:sticky;top:0;height:100vh;overflow:auto;display:grid;gap:14px;align-content:start;border-inline-end:1px solid var(--line)}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border:0}main{order:-1}}
+aside h2{font-size:16px;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.box h3{margin:0;font-size:14.5px}
+label.l{font-size:13.5px;font-weight:700;display:block;margin-bottom:4px}
+select,input.tx{width:100%;min-height:42px;border:2px solid var(--line);background:var(--card);border-radius:11px;padding:4px 10px;font-size:15px}
+select:focus,input.tx:focus{border-color:var(--blue);outline:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:10px;min-height:42px;font-size:14px;font-weight:700;padding:2px 6px}
+.seg button[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.rv{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.go{width:100%;background:var(--blue);color:#fff;border:0;border-radius:14px;min-height:56px;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.go svg{width:24px;height:24px}
+.ghost{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:42px;font-weight:700;font-size:14.5px}
+.note{font-size:13px;color:var(--mute);line-height:1.7}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
+main{padding:16px clamp(12px,2.5vw,32px) 50px;display:grid;gap:14px;align-content:start;min-width:0}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;align-items:stretch}
+.pg{flex:none;width:92px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px;display:grid;gap:4px;justify-items:center;position:relative;cursor:pointer}
+.pg.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--soft)}
+.pg canvas{width:78px;height:100px;object-fit:contain;background:var(--panel);border-radius:6px}
+.pg span{font-size:12.5px;color:var(--mute)}
+.pg .mv{display:flex;gap:4px}
+.pg .mv button{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:28px;height:24px;font-size:12px;padding:0}
+.add{flex:none;width:92px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--blue);font-weight:700;font-size:14px;display:grid;place-items:center;gap:0}
+.add b{font-size:26px;line-height:1}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:1100px){.panes{grid-template-columns:1fr}}
+.pane{background:var(--panel);border-radius:16px;padding:10px;display:grid;gap:8px}
+.pane h4{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pane h4 span{color:var(--mute);font-weight:400;font-size:12.5px}
+.cvw{position:relative;line-height:0;border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/16px 16px;touch-action:none}
+.cvw canvas{width:100%;height:auto;max-height:68vh;object-fit:contain;display:block;margin:auto}
+#src{cursor:crosshair;touch-action:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 12px;min-height:38px;font-size:13.5px;font-weight:700}
+.tools button.danger:hover{color:var(--bad)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14171d;color:#fff;border-radius:12px;padding:10px 18px;z-index:9;font-size:14.5px;max-width:92vw}
+.wait{position:absolute;inset:0;background:#0006;color:#fff;display:grid;place-items:center;font-weight:700;line-height:1.6}
+</style>
+<div class="app hide" id="app">
+<aside>
+  <h2>تنظیمات این صفحه</h2>
+  <div class="box">
+    <h3>حالت اسکن</h3>
+    <div class="seg" id="fSeg"><button data-v="clean" aria-pressed="true">تمیز (رنگی)</button><button data-v="bw" aria-pressed="false">سیاه‌وسفید</button><button data-v="gray" aria-pressed="false">خاکستری</button><button data-v="orig" aria-pressed="false">اصلی</button></div>
+    <div><label class="l" for="bri">روشنایی</label><input type="range" id="bri" min="-50" max="50" value="0"></div>
+    <div><label class="l" for="con">کنتراست</label><input type="range" id="con" min="-50" max="50" value="0"></div>
+    <div id="sensW" class="hide"><label class="l" for="sens">حساسیت متن (برای سیاه‌وسفید)</label><input type="range" id="sens" min="0" max="100" value="50"><div class="rv"><span>متن کم‌رنگ‌تر</span><span>پررنگ‌تر</span></div></div>
+    <button class="ghost" id="applyAll">اعمال این تنظیمات روی همه‌ی صفحه‌ها</button>
+  </div>
+  <h2>خروجی</h2>
+  <div class="box">
+    <div><label class="l" for="fmt">فرمت</label><select id="fmt"><option value="pdf">PDF (همه‌ی صفحه‌ها)</option><option value="zip">عکس‌های JPG (ZIP)</option><option value="one">فقط همین صفحه (JPG)</option></select></div>
+    <div><label class="l" for="qual">کیفیت و حجم</label><select id="qual"><option value="1500,.7">کم‌حجم (مناسب ایمیل)</option><option value="2000,.82" selected>متوسط</option><option value="2800,.9">بالا (مناسب چاپ)</option></select></div>
+    <div id="psW"><label class="l" for="ps">اندازه‌ی صفحه‌ی PDF</label><select id="ps"><option value="a4">A4</option><option value="fit">به اندازه‌ی خود اسکن</option></select></div>
+    <div><label class="l" for="nm">نام فایل</label><input class="tx" id="nm" value="scan" dir="ltr"></div>
+  </div>
+  <div class="prog hide" id="pr"><i id="prI"></i></div>
+  <button class="go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="goT">ساخت و دانلود</span></button>
+  <div class="note" id="outInfo"></div>
+</aside>
+<main>
+  <div class="strip" id="strip"></div>
+  <div class="panes">
+    <div class="pane">
+      <h4>عکس اصلی <span>گوشه‌ها رو بکش تا لبه‌ی برگه بیفته</span></h4>
+      <div class="cvw"><canvas id="src"></canvas></div>
+      <div class="tools"><button id="auto">تشخیص خودکار لبه‌ها</button><button id="whole">کل عکس</button><button class="danger" id="del">حذف صفحه</button></div>
+    </div>
+    <div class="pane">
+      <h4>نتیجه <span id="rsz"></span></h4>
+      <div class="cvw"><canvas id="out"></canvas><div class="wait hide" id="wait">در حال پردازش…</div></div>
+      <div class="tools"><button id="rl">↺ چرخش</button><button id="rr">↻ چرخش</button><select id="asp" aria-label="نسبت صفحه" style="width:auto;min-height:38px;font-size:13.5px"><option value="auto">نسبت صفحه: خودکار</option><option value="a4">A4</option><option value="letter">Letter</option><option value="card">کارت (ملی، بانکی)</option><option value="sq">مربع</option><option value="edges">طول لبه‌ها (بدون اصلاح)</option></select></div>
+    </div>
+  </div>
+</main>
+</div>
+<input type="file" id="fin" multiple accept="image/*" hidden>
+<input type="file" id="fcam" accept="image/*" capture="environment" hidden>
+<div class="toast hide" id="toast"></div>
+<script type="text/plain" id="L1">__JSZIP__</script>
+<script type="text/plain" id="L2">__PDFLIB__</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PD='۰۱۲۳۴۵۶۷۸۹',fa=n=>String(n).replace(/\d/g,d=>PD[d]);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function loadLib(id){const s=document.getElementById(id).textContent.trim(),b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const sc=document.createElement('script');sc.src=URL.createObjectURL(new Blob([u],{type:'text/javascript'}));document.head.appendChild(sc);return new Promise(r=>sc.onload=r);}
+const libs=Promise.all(['L1','L2'].map(loadLib)).then(()=>{$('#boot').textContent='آماده است';});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const raf=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+function toast(t,ms=3500){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),ms);}
+function fsize(b){return b<1048576?fa(Math.round(b/1024))+' کیلوبایت':fa((b/1048576).toFixed(1))+' مگابایت';}
+function saveBlob(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+
+/* ---------------- state ---------------- */
+let pages=[],cur=null,uid=0;
+const FULL_MAX=4000,SMALL_MAX=1100;
+const DEF={filter:'clean',bri:0,con:0,sens:50};
+
+/* ---------------- adding ---------------- */
+$('#pick').onclick=()=>$('#fin').click();$('#cam').onclick=()=>$('#fcam').click();
+$('#fin').onchange=e=>{addFiles([...e.target.files]);e.target.value='';};
+$('#fcam').onchange=e=>{addFiles([...e.target.files]);e.target.value='';};
+let dragN=0;
+addEventListener('dragenter',e=>{e.preventDefault();dragN++;document.body.classList.add('dragging');});
+addEventListener('dragleave',()=>{dragN=Math.max(0,dragN-1);if(!dragN)document.body.classList.remove('dragging');});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('dragging');addFiles([...e.dataTransfer.files]);});
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length)addFiles(f);});
+async function loadBitmap(file){
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){}
+  const url=URL.createObjectURL(file),im=new Image();im.src=url;try{await im.decode();}catch(e){URL.revokeObjectURL(url);throw new Error(/hei[cf]/i.test(file.name)?'HEIC فقط در Safari باز میشه':'این عکس باز نشد');}
+  return await createImageBitmap(im);}
+async function addFiles(fl){
+  fl=fl.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp|heic|heif|avif)$/i.test(f.name));
+  if(!fl.length)return toast('فقط فایل عکس قابل قبوله.');
+  $('#hero').classList.add('hide');$('#app').classList.remove('hide');
+  let last=null;
+  for(const file of fl){
+    try{
+      let bmp=await loadBitmap(file);
+      const k=FULL_MAX/Math.max(bmp.width,bmp.height);
+      if(k<1){const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();bmp=await createImageBitmap(c);}
+      const ks=Math.min(1,SMALL_MAX/Math.max(bmp.width,bmp.height)),sc=document.createElement('canvas');sc.width=Math.round(bmp.width*ks);sc.height=Math.round(bmp.height*ks);
+      const sg=sc.getContext('2d',{willReadFrequently:true});sg.imageSmoothingQuality='high';sg.drawImage(bmp,0,0,sc.width,sc.height);
+      const p={id:++uid,name:file.name,bmp,small:sc,smallData:sg.getImageData(0,0,sc.width,sc.height),full:null,quad:null,rot:0,...DEF,asp:'auto',thumb:null};
+      p.quad=detectQuad(p.smallData);
+      pages.push(p);last=p;
+    }catch(e){console.error(e);toast('خطا در باز کردن '+file.name+': '+e.message,5000);}
+  }
+  if(last)select(last);else if(!pages.length){$('#app').classList.add('hide');$('#hero').classList.remove('hide');}
+  drawStrip();
+}
+
+/* ---------------- edge detection ---------------- */
+function detectQuad(img){
+  const W0=img.width,H0=img.height,k=Math.min(1,360/Math.max(W0,H0)),w=Math.max(8,Math.round(W0*k)),h=Math.max(8,Math.round(H0*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
+  const t=document.createElement('canvas');t.width=W0;t.height=H0;t.getContext('2d').putImageData(img,0,0);g.imageSmoothingQuality='high';g.drawImage(t,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,gr=new Float32Array(w*h);for(let i=0;i<w*h;i++)gr[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  // blur 5x5 box (two passes of 3x3)
+  let a=gr;for(let pass=0;pass<2;pass++){const o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;s+=a[yy*w+xx];n++;}}o[y*w+x]=s/n;}a=o;}
+  // otsu
+  const hist=new Float64Array(256);for(let i=0;i<w*h;i++)hist[Math.round(a[i])]++;let tot=w*h,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sb=0,wb=0,mx=-1,th=128;
+  for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=tot-wb;if(!wf)break;sb+=i*hist[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>mx){mx=v;th=i;}}
+  let best=null,bs=0;
+  for(const pol of[1,0]){
+    const m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=(pol?a[i]>th:a[i]<=th)?1:0;
+    // erode once to detach thin links
+    const e=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(m[i]&&m[i-1]&&m[i+1]&&m[i-w]&&m[i+w])e[i]=1;}
+    const lab=new Int32Array(w*h),st=[];let bestC=null,ba=0;
+    for(let i=0;i<w*h;i++){if(!e[i]||lab[i])continue;let n=0,minx=w,maxx=0,miny=h,maxy=0,id=i+1;lab[i]=id;st.length=0;st.push(i);const pts=[];
+      while(st.length){const p=st.pop(),x=p%w,y=(p/w)|0;n++;if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;pts.push(p);
+        if(x>0&&e[p-1]&&!lab[p-1]){lab[p-1]=id;st.push(p-1);}if(x<w-1&&e[p+1]&&!lab[p+1]){lab[p+1]=id;st.push(p+1);}if(y>0&&e[p-w]&&!lab[p-w]){lab[p-w]=id;st.push(p-w);}if(y<h-1&&e[p+w]&&!lab[p+w]){lab[p+w]=id;st.push(p+w);}}
+      if(n>ba){ba=n;bestC={n,minx,maxx,miny,maxy,pts};}}
+    if(!bestC)continue;
+    const ar=bestC.n/(w*h),bb=(bestC.maxx-bestC.minx+1)*(bestC.maxy-bestC.miny+1),comp=bestC.n/bb;
+    if(ar<.12||ar>.95)continue;
+    // border touch penalty for background-like regions
+    let touch=0;for(const p of bestC.pts){const x=p%w,y=(p/w)|0;if(x<2||y<2||x>w-3||y>h-3)touch++;}
+    const score=ar*comp*(1-Math.min(.8,touch/(2*(w+h))*4));
+    if(score>bs){bs=score;best={c:bestC};}
+  }
+  const def=[[.05,.05],[.95,.05],[.95,.95],[.05,.95]];
+  if(!best)return def;
+  let tl=null,tr=null,br=null,bl=null,vtl=1e9,vtr=-1e9,vbr=-1e9,vbl=1e9;
+  for(const p of best.c.pts){const x=p%w,y=(p/w)|0,s=x+y,df=x-y;if(s<vtl){vtl=s;tl=[x,y];}if(s>vbr){vbr=s;br=[x,y];}if(df>vtr){vtr=df;tr=[x,y];}if(df<vbl){vbl=df;bl=[x,y];}}
+  const q=[tl,tr,br,bl].map(p=>[clamp((p[0]+.5)/w,0,1),clamp((p[1]+.5)/h,0,1)]);
+  // expand slightly (erosion + threshold shrink the region)
+  const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4;
+  const qq=q.map(p=>[clamp(p[0]+(p[0]-cx)*.012,0,1),clamp(p[1]+(p[1]-cy)*.012,0,1)]);
+  return quadOk(qq)?qq:def;
+}
+function polyArea(q){let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];s+=a[0]*b[1]-b[0]*a[1];}return Math.abs(s)/2;}
+function cross(o,a,b){return(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);}
+function quadOk(q){if(polyArea(q)<.1)return false;let sg=0;for(let i=0;i<4;i++){const c=cross(q[i],q[(i+1)%4],q[(i+2)%4]);if(c===0)return false;const s=c>0?1:-1;if(sg&&s!==sg)return false;sg=s;}return true;}
+
+/* ---------------- warp ---------------- */
+function solveH(src,dst){ // maps dst(rect) -> src quad ; 8 unknowns
+  const A=[],B=[];for(let i=0;i<4;i++){const[x,y]=dst[i],[u,v]=src[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v);}
+  const n=8;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[B[i],B[m]]=[B[m],B[i]];
+    for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];B[r]-=f*B[i];}}
+  const X=new Array(n);for(let i=n-1;i>=0;i--){let s=B[i];for(let c=i+1;c<n;c++)s-=A[i][c]*X[c];X[i]=s/A[i][i];}return X;}
+/* real width/height ratio of a page seen in perspective (Zhang & He), principal point = image center */
+function trueAspect(q,W,H){
+  const c=[W/2,H/2],P=q.map(p=>[p[0]-c[0],p[1]-c[1],1]);const[m1,m2,m4,m3]=P; // TL,TR,BR,BL -> m1,m2,m4,m3
+  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const k2=dt(cr(m1,m4),m3)/dt(cr(m2,m4),m3),k3=dt(cr(m1,m4),m2)/dt(cr(m3,m4),m2);
+  const n2=m2.map((v,i)=>k2*v-m1[i]),n3=m3.map((v,i)=>k3*v-m1[i]);
+  let a=null;const f2=-(n2[0]*n3[0]+n2[1]*n3[1])/(n2[2]*n3[2]);
+  if(isFinite(f2)&&f2>0){const n=(v)=>(v[0]*v[0]+v[1]*v[1])/f2+v[2]*v[2],r=Math.sqrt(n(n2)/n(n3));if(isFinite(r)&&r>.2&&r<5)a=r;}
+  if(!a){const d=(p,q2)=>Math.hypot(p[0]-q2[0],p[1]-q2[1]);a=Math.max(d(q[0],q[1]),d(q[3],q[2]))/Math.max(d(q[0],q[3]),d(q[1],q[2]));}
+  for(const t of[Math.SQRT1_2,Math.SQRT2])if(Math.abs(a/t-1)<.05)return t;return a;}
+function warp(img,quadPx,maxSide,asp0){
+  const[tl,tr,br,bl]=quadPx,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let w=Math.max(dist(tl,tr),dist(bl,br)),h=Math.max(dist(tl,bl),dist(tr,br));
+  let asp=trueAspect(quadPx,img.width,img.height);if(asp0&&asp0!=='auto'){if(asp0==='edges')asp=Math.max(dist(tl,tr),dist(bl,br))/Math.max(dist(tl,bl),dist(tr,br));else{const r={a4:Math.SQRT1_2,letter:.7727,card:1/1.586,sq:1}[asp0];asp=(asp>=1&&r!==1)?1/r:r;}}if(asp){if(asp>=1)h=w/asp;else w=h*asp;const L=Math.max(Math.max(dist(tl,tr),dist(bl,br)),Math.max(dist(tl,bl),dist(tr,br)));const m=Math.max(w,h);w*=L/m;h*=L/m;}
+  const k=Math.min(1,maxSide/Math.max(w,h));w=Math.max(8,Math.round(w*k));h=Math.max(8,Math.round(h*k));
+  const H=solveH(quadPx,[[0,0],[w,0],[w,h],[0,h]]),out=new ImageData(w,h),o=out.data,s=img.data,sw=img.width,sh=img.height;
+  for(let y=0;y<h;y++){const yy=y+.5;for(let x=0;x<w;x++){const xx=x+.5,z=H[6]*xx+H[7]*yy+1,u=(H[0]*xx+H[1]*yy+H[2])/z-.5,v=(H[3]*xx+H[4]*yy+H[5])/z-.5;
+    const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0,xa=clamp(x0,0,sw-1),xb=clamp(x0+1,0,sw-1),ya=clamp(y0,0,sh-1),yb=clamp(y0+1,0,sh-1);
+    const i00=(ya*sw+xa)*4,i10=(ya*sw+xb)*4,i01=(yb*sw+xa)*4,i11=(yb*sw+xb)*4,oi=(y*w+x)*4,w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
+    o[oi]=s[i00]*w00+s[i10]*w10+s[i01]*w01+s[i11]*w11;o[oi+1]=s[i00+1]*w00+s[i10+1]*w10+s[i01+1]*w01+s[i11+1]*w11;o[oi+2]=s[i00+2]*w00+s[i10+2]*w10+s[i01+2]*w01+s[i11+2]*w11;o[oi+3]=255;}}
+  return out;}
+
+/* ---------------- filters ---------------- */
+function toCanvas(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);return c;}
+function cleanFilter(img){
+  const w=img.width,h=img.height,k=Math.max(1,Math.round(Math.max(w,h)/110)),sw=Math.max(2,Math.ceil(w/k)),sh=Math.max(2,Math.ceil(h/k));
+  const src=toCanvas(img),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const sg=sm.getContext('2d',{willReadFrequently:true});sg.imageSmoothingQuality='high';sg.drawImage(src,0,0,sw,sh);
+  const sd=sg.getImageData(0,0,sw,sh),d=sd.data;
+  // grayscale closing per channel: dilate (max) radius 3 then box blur radius 3 -> paper background
+  for(let ch=0;ch<3;ch++){
+    let a=new Float32Array(sw*sh);for(let i=0;i<sw*sh;i++)a[i]=d[i*4+ch];
+    const R=3;for(let pass=0;pass<2;pass++){const t=new Float32Array(sw*sh);for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let m=0;for(let dx=-R;dx<=R;dx++){const xx=x+dx;if(xx>=0&&xx<sw&&a[y*sw+xx]>m)m=a[y*sw+xx];}t[y*sw+x]=m;}
+      const u=new Float32Array(sw*sh);for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let m=0;for(let dy=-R;dy<=R;dy++){const yy=y+dy;if(yy>=0&&yy<sh&&t[yy*sw+x]>m)m=t[yy*sw+x];}u[y*sw+x]=m;}a=u;}
+    for(let pass=0;pass<2;pass++){const t=new Float32Array(sw*sh);for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let s=0,n=0;for(let dx=-2;dx<=2;dx++){const xx=x+dx;if(xx>=0&&xx<sw){s+=a[y*sw+xx];n++;}}t[y*sw+x]=s/n;}
+      const u=new Float32Array(sw*sh);for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let s=0,n=0;for(let dy=-2;dy<=2;dy++){const yy=y+dy;if(yy>=0&&yy<sh){s+=t[yy*sw+x];n++;}}u[y*sw+x]=s/n;}a=u;}
+    for(let i=0;i<sw*sh;i++)d[i*4+ch]=Math.max(1,a[i]);}
+  sg.putImageData(sd,0,0);
+  const bg=document.createElement('canvas');bg.width=w;bg.height=h;const bgc=bg.getContext('2d',{willReadFrequently:true});bgc.imageSmoothingEnabled=true;bgc.imageSmoothingQuality='high';bgc.drawImage(sm,0,0,w,h);
+  const b=bgc.getImageData(0,0,w,h).data,o=img.data;
+  for(let i=0;i<w*h*4;i+=4){for(let c=0;c<3;c++){let v=o[i+c]/Math.max(20,b[i+c])/.86;v=v>=1?1:(v<0?0:v);o[i+c]=255*Math.pow(v,1.4);}}
+  return img;}
+function grayFilter(img){const o=img.data;for(let i=0;i<o.length;i+=4){const g=.299*o[i]+.587*o[i+1]+.114*o[i+2];o[i]=o[i+1]=o[i+2]=g;}return img;}
+function bwFilter(img,sens){
+  const w=img.width,h=img.height,o=img.data,g=new Uint8Array(w*h);for(let i=0;i<w*h;i++)g[i]=.299*o[i*4]+.587*o[i*4+1]+.114*o[i*4+2];
+  const W=w+1,I=new Float64Array(W*(h+1));for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+r;}}
+  const R=Math.max(8,Math.round(Math.min(w,h)/28)),t=.05+sens/100*.2;
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),n=(x1-x0)*(y1-y0),m=(I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0])/n,v=g[y*w+x]<m*(1-t)?0:255,i=(y*w+x)*4;o[i]=o[i+1]=o[i+2]=v;}}
+  return img;}
+function levels(img,bri,con){if(!bri&&!con)return img;const lut=new Uint8ClampedArray(256),c=1+con/100,b=bri*2.55;for(let i=0;i<256;i++)lut[i]=(i-128)*c+128+b;const o=img.data;for(let i=0;i<o.length;i+=4){o[i]=lut[o[i]];o[i+1]=lut[o[i+1]];o[i+2]=lut[o[i+2]];}return img;}
+function rotateCanvas(c,rot){if(!rot)return c;const r=document.createElement('canvas'),sw=rot%2;r.width=sw?c.height:c.width;r.height=sw?c.width:c.height;const g=r.getContext('2d');g.translate(r.width/2,r.height/2);g.rotate(rot*Math.PI/2);g.drawImage(c,-c.width/2,-c.height/2);return r;}
+function pageData(p,full){
+  if(full&&!p.full){const c=document.createElement('canvas');c.width=p.bmp.width;c.height=p.bmp.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(p.bmp,0,0);p.full=g.getImageData(0,0,c.width,c.height);}
+  return full?p.full:p.smallData;}
+function process(p,full,maxSide){
+  const img=pageData(p,full),cx=p.quad.reduce((s,a)=>s+a[0],0)/4,cy=p.quad.reduce((s,a)=>s+a[1],0)/4,q=p.quad.map(([x,y])=>[(x+(cx-x)*.004)*img.width,(y+(cy-y)*.004)*img.height]);
+  let o=warp(img,q,maxSide,p.asp);
+  if(p.filter==='clean')o=cleanFilter(o);else if(p.filter==='bw')o=bwFilter(o,p.sens);else if(p.filter==='gray')o=grayFilter(o);
+  o=levels(o,p.bri,p.con);return rotateCanvas(toCanvas(o),p.rot);}
+
+/* ---------------- UI ---------------- */
+const srcC=$('#src'),outC=$('#out');let busy=0,pend=false;
+function select(p){cur=p;$$('#fSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===p.filter));$('#bri').value=p.bri;$('#con').value=p.con;$('#sens').value=p.sens;$('#asp').value=p.asp;$('#sensW').classList.toggle('hide',p.filter!=='bw');
+  drawSrc();preview();drawStrip();}
+function drawSrc(){if(!cur)return;const s=cur.small,W=srcC.width=s.width,H=srcC.height=s.height,g=srcC.getContext('2d');g.drawImage(s,0,0);
+  const q=cur.quad.map(([x,y])=>[x*W,y*H]),lw=Math.max(2,W/300),hr=Math.max(10,W/48);
+  g.fillStyle='rgba(31,95,191,.16)';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+  g.strokeStyle='#2b7fff';g.lineWidth=lw;g.stroke();
+  for(const p of q){g.beginPath();g.arc(p[0],p[1],hr,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=lw*1.3;g.strokeStyle='#2b7fff';g.stroke();}}
+let pvTimer=0;
+function preview(){clearTimeout(pvTimer);pvTimer=setTimeout(async()=>{if(!cur)return;const p=cur;const c=process(p,false,1000);outC.width=c.width;outC.height=c.height;outC.getContext('2d').drawImage(c,0,0);
+  $('#rsz').textContent=fa(c.width)+'×'+fa(c.height)+' (پیش‌نمایش)';
+  const t=document.createElement('canvas');t.width=78;t.height=100;const k=Math.min(78/c.width,100/c.height),g=t.getContext('2d');g.drawImage(c,(78-c.width*k)/2,(100-c.height*k)/2,c.width*k,c.height*k);p.thumb=t;updThumb(p);},25);}
+function updThumb(p){const e=$(`.pg[data-id="${p.id}"] canvas`);if(e&&p.thumb){e.width=78;e.height=100;e.getContext('2d').drawImage(p.thumb,0,0);}}
+function drawStrip(){const s=$('#strip');s.innerHTML='';
+  pages.forEach((p,i)=>{const d=document.createElement('div');d.className='pg'+(p===cur?' on':'');d.dataset.id=p.id;d.innerHTML=`<canvas width="78" height="100"></canvas><span>صفحه ${fa(i+1)}</span><div class="mv"><button aria-label="جلوتر">→</button><button aria-label="عقب‌تر">←</button></div>`;
+    d.onclick=e=>{if(e.target.closest('button'))return;select(p);};
+    const[b1,b2]=d.querySelectorAll('button');b1.onclick=()=>{move(p,-1);};b2.onclick=()=>{move(p,1);};
+    s.appendChild(d);updThumb(p);});
+  const a=document.createElement('button');a.className='add';a.innerHTML='<b>+</b>صفحه‌ی جدید';a.onclick=()=>$('#fin').click();s.appendChild(a);
+  $('#outInfo').textContent=pages.length?fa(pages.length)+' صفحه':'';}
+function move(p,d){const i=pages.indexOf(p),j=i+d;if(j<0||j>=pages.length)return;[pages[i],pages[j]]=[pages[j],pages[i]];drawStrip();}
+/* corner dragging */
+let drag=-1;
+function pt(e){const r=srcC.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+srcC.addEventListener('pointerdown',e=>{if(!cur)return;const[x,y]=pt(e),r=srcC.getBoundingClientRect(),W=r.width,H=r.height;let bi=-1,bd=1e9;cur.quad.forEach((q,i)=>{const d=Math.hypot((q[0]-x)*W,(q[1]-y)*H);if(d<bd){bd=d;bi=i;}});
+  if(bd<44){drag=bi;srcC.setPointerCapture(e.pointerId);e.preventDefault();}});
+srcC.addEventListener('pointermove',e=>{if(drag<0)return;const[x,y]=pt(e),n=cur.quad.map(p=>p.slice());n[drag]=[clamp(x,0,1),clamp(y,0,1)];if(quadOk(n)){cur.quad=n;drawSrc();preview();}});
+const endDrag=()=>{drag=-1;};srcC.addEventListener('pointerup',endDrag);srcC.addEventListener('pointercancel',endDrag);
+$('#auto').onclick=()=>{if(!cur)return;cur.quad=detectQuad(cur.smallData);drawSrc();preview();};
+$('#whole').onclick=()=>{if(!cur)return;cur.quad=[[0,0],[1,0],[1,1],[0,1]];drawSrc();preview();};
+$('#rl').onclick=()=>{if(!cur)return;cur.rot=(cur.rot+3)%4;preview();};$('#rr').onclick=()=>{if(!cur)return;cur.rot=(cur.rot+1)%4;preview();};
+$('#del').onclick=()=>{if(!cur)return;const i=pages.indexOf(cur);cur.bmp.close&&cur.bmp.close();pages.splice(i,1);if(!pages.length){cur=null;$('#app').classList.add('hide');$('#hero').classList.remove('hide');return;}select(pages[Math.min(i,pages.length-1)]);};
+$$('#fSeg button').forEach(b=>b.onclick=()=>{if(!cur)return;cur.filter=b.dataset.v;$$('#fSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sensW').classList.toggle('hide',cur.filter!=='bw');preview();});
+for(const[id,k]of[['bri','bri'],['con','con'],['sens','sens']])$('#'+id).oninput=e=>{if(!cur)return;cur[k]=+e.target.value;preview();};
+$('#asp').onchange=e=>{if(!cur)return;cur.asp=e.target.value;preview();};
+$('#applyAll').onclick=()=>{if(!cur)return;pages.forEach(p=>{p.filter=cur.filter;p.bri=cur.bri;p.con=cur.con;p.sens=cur.sens;});toast('روی همه‌ی صفحه‌ها اعمال شد.');pages.forEach(p=>{if(p!==cur){const c=process(p,false,300);const t=document.createElement('canvas');t.width=78;t.height=100;const k=Math.min(78/c.width,100/c.height);t.getContext('2d').drawImage(c,(78-c.width*k)/2,(100-c.height*k)/2,c.width*k,c.height*k);p.thumb=t;updThumb(p);}});};
+$('#fmt').onchange=()=>{$('#psW').classList.toggle('hide',$('#fmt').value!=='pdf');};
+
+/* ---------------- export ---------------- */
+const toBlob=(c,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('ساخت تصویر ناموفق بود')),'image/jpeg',q));
+$('#go').onclick=async()=>{
+  if(!pages.length||$('#go').disabled)return;await libs;
+  const[maxSide,q]=$('#qual').value.split(',').map(Number),fmt=$('#fmt').value,name=($('#nm').value.trim()||'scan').replace(/[\\/:*?"<>|]+/g,'_'),list=fmt==='one'?[cur]:pages;
+  $('#go').disabled=true;$('#pr').classList.remove('hide');const set=v=>$('#prI').style.width=(v*100)+'%';
+  try{
+    const blobs=[];
+    for(let i=0;i<list.length;i++){set(i/list.length*.9);$('#goT').textContent=`صفحه ${fa(i+1)} از ${fa(list.length)}…`;await sleep(10);
+      const p=list[i],c=process(p,true,maxSide);blobs.push({b:await toBlob(c,q),w:c.width,h:c.height});p.full=null;}
+    set(.93);$('#goT').textContent='ساخت فایل…';await sleep(10);
+    let out,fn;
+    if(fmt==='pdf'){const{PDFDocument}=PDFLib,doc=await PDFDocument.create(),a4=$('#ps').value==='a4';
+      for(const x of blobs){const im=await doc.embedJpg(new Uint8Array(await x.b.arrayBuffer()));
+        if(a4){const W=595.28,H=841.89,pg=doc.addPage(x.w>x.h?[H,W]:[W,H]),pw=pg.getWidth(),ph=pg.getHeight(),k=Math.min(pw/x.w,ph/x.h),w=x.w*k,h=x.h*k;pg.drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});}
+        else{const k=72/150,pg=doc.addPage([x.w*k,x.h*k]);pg.drawImage(im,{x:0,y:0,width:x.w*k,height:x.h*k});}}
+      doc.setTitle(name);doc.setCreator('اسکنر سند');out=new Blob([await doc.save()],{type:'application/pdf'});fn=name+'.pdf';}
+    else if(fmt==='zip'){const z=new JSZip();blobs.forEach((x,i)=>z.file(`${name}-${String(i+1).padStart(2,'0')}.jpg`,x.b));out=await z.generateAsync({type:'blob',compression:'STORE'});fn=name+'.zip';}
+    else{out=blobs[0].b;fn=name+'.jpg';}
+    set(1);saveBlob(out,fn);$('#outInfo').textContent=`${fa(list.length)} صفحه · ${fsize(out.size)}`;toast('فایل ساخته شد و دانلودش شروع شد.');
+  }catch(e){console.error(e);toast('خطا: '+(e.message||e),6000);}
+  finally{$('#go').disabled=false;$('#goT').textContent='ساخت و دانلود';setTimeout(()=>$('#pr').classList.add('hide'),800);}
+};
+window.__sc={get pages(){return pages},get cur(){return cur},select,detectQuad,process,addFiles,quadOk};
+</script>
+</body>
+</html>
